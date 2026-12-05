@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=6ddb8841-abe5-4550-b482-e001f8acc640
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeabkal-BPT - Blood Pressure Monitor</title>
+
+    <!-- iOS Web App Capable -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Yeabkal-BPT">
+
+    <!-- Home Screen Icon (Recommended: 180x180 px PNG) -->
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2966/2966327.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            750: '#283548',
+                            700: '#334155'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.6);
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white">
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-800/90 border-b border-slate-700/80 sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/20">
+                    <i data-lucide="activity" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-white leading-tight">Yeabkal-BPT</h1>
+                    
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <!-- Status Badge -->
+                <div id="connectionStatus" class="hidden sm:flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="statusText">Demo / Local Mode</span>
+                </div>
+
+                <button id="openSettingsBtn" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 text-xs font-semibold transition-colors border border-sky-500/30">
+                    <i data-lucide="database" class="w-4 h-4"></i>
+                    <span>Turso Connection</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Stat Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Avg Systolic -->
+            <div class="glass-panel p-5 rounded-2xl shadow-lg flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">7-Day Avg Systolic</span>
+                    <div class="flex items-baseline space-x-1 mt-1">
+                        <span id="statSystolic" class="text-3xl font-extrabold text-white">--</span>
+                        <span class="text-xs text-slate-400">mmHg</span>
+                    </div>
+                    <p id="statSystolicSub" class="text-xs text-slate-400 mt-1">Target: &lt;120 mmHg</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
+                    <i data-lucide="arrow-up-right" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- Avg Diastolic -->
+            <div class="glass-panel p-5 rounded-2xl shadow-lg flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">7-Day Avg Diastolic</span>
+                    <div class="flex items-baseline space-x-1 mt-1">
+                        <span id="statDiastolic" class="text-3xl font-extrabold text-white">--</span>
+                        <span class="text-xs text-slate-400">mmHg</span>
+                    </div>
+                    <p id="statDiastolicSub" class="text-xs text-slate-400 mt-1">Target: &lt;80 mmHg</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
+                    <i data-lucide="arrow-down-right" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- Avg Pulse -->
+            <div class="glass-panel p-5 rounded-2xl shadow-lg flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Avg Heart Rate</span>
+                    <div class="flex items-baseline space-x-1 mt-1">
+                        <span id="statPulse" class="text-3xl font-extrabold text-white">--</span>
+                        <span class="text-xs text-slate-400">BPM</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">7-day resting pulse</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                    <i data-lucide="heart" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- Status Card -->
+            <div class="glass-panel p-5 rounded-2xl shadow-lg flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Latest Status</span>
+                    <div class="mt-2">
+                        <span id="latestCategoryBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-700 text-slate-300">
+                            No Data
+                        </span>
+                    </div>
+                    <p id="latestCategoryDesc" class="text-xs text-slate-400 mt-2 line-clamp-1">Log a reading to check category</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-slate-750 border border-slate-700 flex items-center justify-center text-slate-400">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left Form Panel (5 Cols) -->
+            <section class="lg:col-span-5 space-y-6">
+                <div class="glass-panel rounded-2xl p-6 shadow-lg border border-slate-750">
+                    <div class="flex items-center justify-between border-b border-slate-700/80 pb-4 mb-4">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="plus-circle" class="w-5 h-5 text-sky-400"></i>
+                            <h2 class="text-base font-bold text-white">Log Blood Pressure</h2>
+                        </div>
+                        <span class="text-xs bg-slate-750 text-slate-300 px-2.5 py-1 rounded-full border border-slate-700">Database Sync</span>
+                    </div>
+
+                    <form id="bpForm" class="space-y-4">
+                        <!-- Date & Time of Day -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="logDate" class="block text-xs font-medium text-slate-300 mb-1">Date</label>
+                                <input type="date" id="logDate" required class="w-full px-3 py-2 text-sm bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:border-sky-500 text-white">
+                            </div>
+                            <div>
+                                <label for="period" class="block text-xs font-medium text-slate-300 mb-1">Time of Day</label>
+                                <select id="period" class="w-full px-3 py-2 text-sm bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:border-sky-500 text-white">
+                                    <option value="morning">🌅 Morning</option>
+                                    <option value="evening">🌙 Evening</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Readings Grid -->
+                        <div class="bg-slate-900/60 border border-slate-750 p-4 rounded-xl space-y-3">
+                            <div class="grid grid-cols-3 gap-2">
+                                <div>
+                                    <label for="systolic" class="block text-[11px] font-medium text-slate-400 mb-1">Systolic</label>
+                                    <input type="number" id="systolic" min="60" max="250" placeholder="120" required class="w-full px-2.5 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-sky-500 text-white">
+                                </div>
+                                <div>
+                                    <label for="diastolic" class="block text-[11px] font-medium text-slate-400 mb-1">Diastolic</label>
+                                    <input type="number" id="diastolic" min="40" max="150" placeholder="80" required class="w-full px-2.5 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-sky-500 text-white">
+                                </div>
+                                <div>
+                                    <label for="pulse" class="block text-[11px] font-medium text-slate-400 mb-1">Pulse</label>
+                                    <input type="number" id="pulse" min="40" max="200" placeholder="70" class="w-full px-2.5 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-sky-500 text-white">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Beta Blocker Checkbox -->
+                        <div class="flex items-center space-x-2 pt-1 pb-1">
+                            <input type="checkbox" id="takingBetaBlocker" class="w-4 h-4 rounded border-slate-700 bg-slate-900 text-sky-500 focus:ring-sky-500 focus:ring-offset-slate-900">
+                            <label for="takingBetaBlocker" class="text-xs font-medium text-slate-300 cursor-pointer select-none flex items-center space-x-1.5">
+                                <i data-lucide="pill" class="w-3.5 h-3.5 text-sky-400"></i>
+                                <span>Took Beta Blocker today</span>
+                            </label>
+                        </div>
+
+                        <!-- Notes -->
+                        <div>
+                            <label for="notes" class="block text-xs font-medium text-slate-300 mb-1">Notes / Tags (Optional)</label>
+                            <input type="text" id="notes" placeholder="e.g., rested 5 mins, post-walk" class="w-full px-3 py-2 text-sm bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:border-sky-500 text-white">
+                        </div>
+
+                        <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-semibold text-sm rounded-xl shadow-lg shadow-sky-500/20 transition-all flex items-center justify-center space-x-2">
+                            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                            <span>Save</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Right Panel: Chart & Logs Table (7 Cols) -->
+            <section class="lg:col-span-7 space-y-6">
+                <!-- Chart -->
+                <div class="glass-panel rounded-2xl p-6 shadow-lg border border-slate-750">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="line-chart" class="w-5 h-5 text-sky-400"></i>
+                            <h2 class="text-base font-bold text-white">Blood Pressure Trends</h2>
+                        </div>
+                    </div>
+                    <div class="relative w-full h-64">
+                        <canvas id="bpChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- History Table -->
+                <div class="glass-panel rounded-2xl p-6 shadow-lg border border-slate-750">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="calendar" class="w-5 h-5 text-sky-400"></i>
+                            <h2 class="text-base font-bold text-white">History & Daily Averages</h2>
+                        </div>
+                        <span id="logCount" class="text-xs text-slate-400 font-medium">0 days recorded</span>
+                    </div>
+<div class="flex items-center space-x-3">
+    <span id="logCount" class="text-xs text-slate-400 font-medium">0 days recorded</span>
+    <button id="exportCsvBtn" type="button" class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition-colors">
+        <i data-lucide="download" class="w-3.5 h-3.5 text-sky-400"></i>
+        <span>Export CSV</span>
+    </button>
+</div>
+                    <div class="overflow-x-auto custom-scrollbar max-h-80">
+                        <table class="w-full text-left text-xs text-slate-300">
+                            <thead class="bg-slate-800 uppercase text-[10px] text-slate-400 tracking-wider sticky top-0 border-b border-slate-700">
+                                <tr>
+                                    <th class="py-3 px-3">Date</th>
+                                    <th class="py-3 px-3">Morning</th>
+                                    <th class="py-3 px-3">Evening</th>
+                                    <th class="py-3 px-3">Daily Average</th>
+                                    <th class="py-3 px-3">Status</th>
+                                    <th class="py-3 px-3">Meds</th>
+                                    <th class="py-3 px-3 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logsTableBody" class="divide-y divide-slate-800">
+                                <!-- Rows injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Turso Connection Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-700 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <div class="flex items-center space-x-2 text-sky-400">
+                    <i data-lucide="key" class="w-5 h-5"></i>
+                    <h3 class="font-bold text-white text-base">Turso Database Settings</h3>
+                </div>
+                <button id="closeSettingsBtn" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Paste your Turso Auth Token below to sync directly with your database <code class="text-sky-300">bp-yebakal</code>.
+            </p>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Turso HTTP Endpoint</label>
+                    <input type="text" id="tursoUrlInput" readonly value="https://bp-yebakal.aws-eu-west-1.turso.io/v2/pipeline" class="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-lg text-slate-400 font-mono">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Turso Auth Token (JWT)</label>
+                    <textarea id="tursoTokenInput" rows="3" placeholder="eyJhbGciOi..." class="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-lg text-white font-mono focus:border-sky-500 focus:outline-none"></textarea>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2 pt-2">
+                <button id="saveTokenBtn" class="flex-1 py-2.5 bg-sky-500 hover:bg-sky-600 text-white rounded-xl text-xs font-semibold shadow-md transition-all">
+                    Save & Test Connection
+                </button>
+                <button id="clearTokenBtn" class="px-3 py-2.5 bg-slate-700 hover:bg-slate-650 text-slate-300 rounded-xl text-xs font-medium">
+                    Clear Token
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script Logic -->
+    <script>
+        const TURSO_ENDPOINT = "https://bp-yebakal.aws-eu-west-1.turso.io/v2/pipeline";
+        
+        // Initial Local Seed Data
+        const DEMO_LOGS = [
+            { log_date: '2026-12-01', morning_sys: 118, morning_dia: 76, morning_pulse: 68, evening_sys: 122, evening_dia: 78, evening_pulse: 70, notes: 'Feeling great' },
+            { log_date: '2026-12-02', morning_sys: 124, morning_dia: 81, morning_pulse: 72, evening_sys: 126, evening_dia: 83, evening_pulse: 74, notes: 'Coffee morning' },
+            { log_date: '2026-12-03', morning_sys: 132, morning_dia: 85, morning_pulse: 75, evening_sys: 138, evening_dia: 88, evening_pulse: 79, notes: 'Stressful day' },
+            { log_date: '2026-12-04', morning_sys: 120, morning_dia: 79, morning_pulse: 69, evening_sys: 124, evening_dia: 80, evening_pulse: 71, notes: 'Regular routine' },
+            { log_date: '2026-12-05', morning_sys: 116, morning_dia: 75, morning_pulse: 66, evening_sys: 119, evening_dia: 77, evening_pulse: 68, notes: 'Weekend calm' }
+        ];
+
+        let logs = JSON.parse(localStorage.getItem('vitals_bp_logs')) || DEMO_LOGS;
+        let tursoToken = localStorage.getItem('turso_auth_token') || "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTY0NjM0ODksImlkIjoiMDFhMjQ1OTAtOGYwMS03MzUxLTk1ZDAtNTVlY2NiNDFjMjI3Iiwia2lkIjoicDRhU0prVVk1aEVfSHlPYWlxRnlUWl9oQ2l5WWJFSGtoa2o5SnA0RjZ6ayIsInJpZCI6ImU1NjRhMmIwLWVhODctNDc2NC05NGI2LTRmZGJiZThkMTQ5YiJ9.RwSf-AiX2YZA3G6lnFkd7WgVoDrs2v0tOZyg88clqX5k1OVp9hD0maQkBEIG7KY3ZW0ASI8MrT6v2NMZXNfUCA";
+        let chartInstance = null;
+
+        // AHA Blood Pressure Classification
+        function getAHACategory(sys, dia) {
+            if (!sys || !dia) return { label: 'Pending', color: 'bg-slate-700 text-slate-300', desc: 'Awaiting readings' };
+            if (sys >= 180 || dia >= 120) return { label: 'Crisis', color: 'bg-red-600 text-white', desc: 'Consult doctor immediately' };
+            if (sys >= 140 || dia >= 90) return { label: 'Stage 2', color: 'bg-rose-500 text-white', desc: 'High Blood Pressure Stage 2' };
+            if ((sys >= 130 && sys <= 139) || (dia >= 80 && dia <= 89)) return { label: 'Stage 1', color: 'bg-amber-500 text-white', desc: 'High Blood Pressure Stage 1' };
+            if ((sys >= 120 && sys <= 129) && dia < 80) return { label: 'Elevated', color: 'bg-yellow-500 text-white', desc: 'Elevated BP reading' };
+            return { label: 'Normal', color: 'bg-emerald-500 text-white', desc: 'Optimal healthy range' };
+        }
+
+        // Turso HTTP Client
+        async function queryTurso(sql, args = []) {
+            if (!tursoToken) return null;
+
+            const formattedArgs = args.map(val => {
+                if (val === null || val === undefined) return { type: "null" };
+                if (typeof val === "number") return { type: "integer", value: String(val) };
+                return { type: "text", value: String(val) };
+            });
+
+            const res = await fetch(TURSO_ENDPOINT, {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${tursoToken}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    requests: [
+                        { type: "execute", stmt: { sql, args: formattedArgs } },
+                        { type: "close" }
+                    ]
+                })
+            });
+
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                throw new Error(errData.error || `HTTP ${res.status}`);
+            }
+
+            const data = await res.json();
+            const execResult = data.results?.[0]?.response?.result;
+            if (!execResult) return [];
+
+            const cols = execResult.cols.map(c => c.name);
+            return execResult.rows.map(row => {
+                const obj = {};
+                row.forEach((cell, idx) => {
+                    obj[cols[idx]] = cell.type === "null" ? null : (cell.type === "integer" || cell.type === "float" ? Number(cell.value) : cell.value);
+                });
+                return obj;
+            });
+        }
+
+        // Sync with Turso DB
+        async function syncWithTurso() {
+            if (!tursoToken) {
+                updateConnectionStatus(false, "Demo / Local Mode");
+                return;
+            }
+
+            try {
+                // Ensure table exists
+                await queryTurso(`
+                    CREATE TABLE IF NOT EXISTS bp_daily_logs (
+                        log_date TEXT PRIMARY KEY,
+                        morning_sys INTEGER,
+                        morning_dia INTEGER,
+                        morning_pulse INTEGER,
+                        evening_sys INTEGER,
+                        evening_dia INTEGER,
+                        evening_pulse INTEGER,
+                        taking_beta_blocker INTEGER DEFAULT 0,
+                        notes TEXT,
+                        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+                    )
+                `);
+
+                // Add the beta blocker column to tables created before it existed
+                try {
+                    await queryTurso("ALTER TABLE bp_daily_logs ADD COLUMN taking_beta_blocker INTEGER DEFAULT 0");
+                } catch (e) {
+                    // Column already exists
+                }
+
+                // Fetch database records
+                const remoteRows = await queryTurso("SELECT * FROM bp_daily_logs ORDER BY log_date ASC");
+                if (remoteRows) {
+                    logs = remoteRows;
+                    localStorage.setItem('vitals_bp_logs', JSON.stringify(logs));
+                }
+                updateConnectionStatus(true, "Database Live Connected");
+                render();
+            } catch (err) {
+                console.error("Database Sync Error:", err);
+                updateConnectionStatus(false, "Database Token Error");
+            }
+        }
+
+        function updateConnectionStatus(connected, text) {
+            const badge = document.getElementById('connectionStatus');
+            const statusText = document.getElementById('statusText');
+            badge.classList.remove('hidden');
+
+            if (connected) {
+                badge.className = "hidden sm:flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+                statusText.textContent = text;
+            } else {
+                badge.className = "hidden sm:flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20";
+                statusText.textContent = text;
+            }
+        }
+
+        // Form Submission
+        document.getElementById('bpForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const date = document.getElementById('logDate').value;
+            const period = document.getElementById('period').value;
+            const sys = parseInt(document.getElementById('systolic').value);
+            const dia = parseInt(document.getElementById('diastolic').value);
+            const pulse = parseInt(document.getElementById('pulse').value) || null;
+            const notes = document.getElementById('notes').value.trim() || null;
+            const takingBetaBlocker = document.getElementById('takingBetaBlocker').checked ? 1 : 0;
+
+            // Optimistic update in local state
+            let entry = logs.find(l => l.log_date === date);
+            if (!entry) {
+                entry = { log_date: date, morning_sys: null, morning_dia: null, morning_pulse: null, evening_sys: null, evening_dia: null, evening_pulse: null, taking_beta_blocker: 0, notes: '' };
+                logs.push(entry);
+            }
+
+            if (period === 'morning') {
+                entry.morning_sys = sys;
+                entry.morning_dia = dia;
+                entry.morning_pulse = pulse;
+            } else {
+                entry.evening_sys = sys;
+                entry.evening_dia = dia;
+                entry.evening_pulse = pulse;
+            }
+            if (notes) entry.notes = notes;
+            entry.taking_beta_blocker = takingBetaBlocker;
+
+            logs.sort((a, b) => new Date(a.log_date) - new Date(b.log_date));
+            localStorage.setItem('vitals_bp_logs', JSON.stringify(logs));
+            render();
+
+            // Clear inputs
+            document.getElementById('systolic').value = '';
+            document.getElementById('diastolic').value = '';
+            document.getElementById('pulse').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('takingBetaBlocker').checked = false;
+
+            // Remote Upsert if Turso Token exists
+            if (tursoToken) {
+                const sysCol = `${period}_sys`;
+                const diaCol = `${period}_dia`;
+                const pulseCol = `${period}_pulse`;
+
+                try {
+                    await queryTurso(`
+                        INSERT INTO bp_daily_logs (log_date, ${sysCol}, ${diaCol}, ${pulseCol}, taking_beta_blocker, notes)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                        ON CONFLICT(log_date) DO UPDATE SET
+                          ${sysCol} = COALESCE(excluded.${sysCol}, bp_daily_logs.${sysCol}),
+                          ${diaCol} = COALESCE(excluded.${diaCol}, bp_daily_logs.${diaCol}),
+                          ${pulseCol} = COALESCE(excluded.${pulseCol}, bp_daily_logs.${pulseCol}),
+                          taking_beta_blocker = COALESCE(excluded.taking_beta_blocker, bp_daily_logs.taking_beta_blocker),
+                          notes = COALESCE(excluded.notes, bp_daily_logs.notes),
+                          updated_at = CURRENT_TIMESTAMP
+                    `, [date, sys, dia, pulse, takingBetaBlocker, notes]);
+                    syncWithTurso();
+                } catch (err) {
+                    alert("Error saving to Turso DB: " + err.message);
+                }
+            }
+        });
+
+        // Delete Row
+        async function deleteRow(date) {
+            logs = logs.filter(l => l.log_date !== date);
+            localStorage.setItem('vitals_bp_logs', JSON.stringify(logs));
+            render();
+
+            if (tursoToken) {
+                try {
+                    await queryTurso("DELETE FROM bp_daily_logs WHERE log_date = ?", [date]);
+                } catch (err) {
+                    console.error("Delete failed:", err);
+                }
+            }
+        }
+
+        // Helpers
+        function calcAvg(vals) {
+            const valid = vals.filter(v => v !== null && v !== undefined);
+            if (!valid.length) return null;
+            return Math.round((valid.reduce((a, b) => a + b, 0) / valid.length) * 10) / 10;
+        }
+
+        // Render Everything
+        function render() {
+            renderTable();
+            renderStats();
+            renderChart();
+        }
+
+        function renderStats() {
+            if (!logs.length) return;
+            const recent = logs.slice(-7);
+            const sysList = [], diaList = [], pulseList = [];
+
+            recent.forEach(l => {
+                const avgSys = calcAvg([l.morning_sys, l.evening_sys]);
+                const avgDia = calcAvg([l.morning_dia, l.evening_dia]);
+                const avgPulse = calcAvg([l.morning_pulse, l.evening_pulse]);
+                if (avgSys) sysList.push(avgSys);
+                if (avgDia) diaList.push(avgDia);
+                if (avgPulse) pulseList.push(avgPulse);
+            });
+
+            document.getElementById('statSystolic').textContent = calcAvg(sysList) ?? '--';
+            document.getElementById('statDiastolic').textContent = calcAvg(diaList) ?? '--';
+            document.getElementById('statPulse').textContent = calcAvg(pulseList) ?? '--';
+
+            const latest = logs[logs.length - 1];
+            const avgSys = calcAvg([latest.morning_sys, latest.evening_sys]);
+            const avgDia = calcAvg([latest.morning_dia, latest.evening_dia]);
+            const category = getAHACategory(avgSys, avgDia);
+
+            const badge = document.getElementById('latestCategoryBadge');
+            badge.textContent = category.label;
+            badge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${category.color}`;
+            document.getElementById('latestCategoryDesc').textContent = `${category.desc} (${latest.log_date})`;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('logsTableBody');
+            tbody.innerHTML = '';
+            document.getElementById('logCount').textContent = `${logs.length} days recorded`;
+
+            const reversed = [...logs].reverse();
+            reversed.forEach(r => {
+                const avgSys = calcAvg([r.morning_sys, r.evening_sys]);
+                const avgDia = calcAvg([r.morning_dia, r.evening_dia]);
+                const avgPulse = calcAvg([r.morning_pulse, r.evening_pulse]);
+                const category = getAHACategory(avgSys, avgDia);
+
+                const betaBlockerBadge = Number(r.taking_beta_blocker)
+                    ? `<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20"><i data-lucide="pill" class="w-3 h-3"></i><span>Yes</span></span>`
+                    : `<span class="text-slate-500 text-[11px]">—</span>`;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/60 transition-colors';
+                tr.innerHTML = `
+                    <td class="py-3 px-3 font-semibold text-white">${r.log_date}</td>
+                    <td class="py-3 px-3 text-slate-300">${r.morning_sys && r.morning_dia ? `${r.morning_sys}/${r.morning_dia}` : '<span class="text-slate-500">—</span>'}</td>
+                    <td class="py-3 px-3 text-slate-300">${r.evening_sys && r.evening_dia ? `${r.evening_sys}/${r.evening_dia}` : '<span class="text-slate-500">—</span>'}</td>
+                    <td class="py-3 px-3 font-bold text-sky-400">${avgSys && avgDia ? `${avgSys}/${avgDia}` : '<span class="text-amber-400 text-[11px]">1 reading</span>'}</td>
+                    <td class="py-3 px-3">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${category.color}">
+                            ${category.label}
+                        </span>
+                    </td>
+                    <td class="py-3 px-3">${betaBlockerBadge}</td>
+                    <td class="py-3 px-3 text-right">
+                        <button onclick="deleteRow('${r.log_date}')" class="text-slate-500 hover:text-rose-400 p-1">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            lucide.createIcons();
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('bpChart').getContext('2d');
+            const labels = logs.map(l => l.log_date);
+            const systolics = logs.map(l => calcAvg([l.morning_sys, l.evening_sys]));
+            const diastolics = logs.map(l => calcAvg([l.morning_dia, l.evening_dia]));
+
+            if (chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Avg Systolic',
+                            data: systolics,
+                            borderColor: '#f43f5e',
+                            backgroundColor: 'rgba(244, 63, 94, 0.1)',
+                            fill: true,
+                            tension: 0.3,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Avg Diastolic',
+                            data: diastolics,
+                            borderColor: '#38bdf8',
+                            backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                            fill: true,
+                            tension: 0.3,
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#94a3b8', font: { family: 'Inter', size: 11 } } }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#64748b' }, grid: { display: false } },
+                        y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(51, 65, 85, 0.4)' }, min: 50, max: 190 }
+                    }
+                }
+            });
+        }
+
+        // Settings Modal Handlers
+        document.getElementById('openSettingsBtn').addEventListener('click', () => {
+            document.getElementById('tursoTokenInput').value = tursoToken;
+            document.getElementById('settingsModal').classList.remove('hidden');
+        });
+        document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+            document.getElementById('settingsModal').classList.add('hidden');
+        });
+        document.getElementById('saveTokenBtn').addEventListener('click', () => {
+            tursoToken = document.getElementById('tursoTokenInput').value.trim();
+            localStorage.setItem('turso_auth_token', tursoToken);
+            document.getElementById('settingsModal').classList.add('hidden');
+            syncWithTurso();
+        });
+        document.getElementById('clearTokenBtn').addEventListener('click', () => {
+            tursoToken = "";
+            localStorage.removeItem('turso_auth_token');
+            document.getElementById('tursoTokenInput').value = "";
+            updateConnectionStatus(false, "Demo / Local Mode");
+        });
+
+        // App Init
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            document.getElementById('logDate').value = new Date().toISOString().split('T')[0];
+            render();
+            if (tursoToken) syncWithTurso();
+        });
+
+
+
+function escapeCsvCell(value) {
+    if (value === null || value === undefined) return "";
+    const str = String(value);
+    if (/[",\n\r]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+}
+
+function exportLogsToCsv() {
+    if (!logs.length) {
+        alert("No blood pressure logs to export.");
+        return;
+    }
+
+    const headers = [
+        "Date",
+        "Morning Systolic",
+        "Morning Diastolic",
+        "Morning Pulse",
+        "Evening Systolic",
+        "Evening Diastolic",
+        "Evening Pulse",
+        "Avg Systolic",
+        "Avg Diastolic",
+        "Avg Pulse",
+        "AHA Status",
+        "Beta Blocker",
+        "Notes"
+    ];
+
+    // Export in chronological order (matching `logs`)
+    const rows = logs.map((r) => {
+        const avgSys = calcAvg([r.morning_sys, r.evening_sys]);
+        const avgDia = calcAvg([r.morning_dia, r.evening_dia]);
+        const avgPulse = calcAvg([r.morning_pulse, r.evening_pulse]);
+        const category = getAHACategory(avgSys, avgDia).label;
+
+        return [
+            r.log_date,
+            r.morning_sys ?? "",
+            r.morning_dia ?? "",
+            r.morning_pulse ?? "",
+            r.evening_sys ?? "",
+            r.evening_dia ?? "",
+            r.evening_pulse ?? "",
+            avgSys ?? "",
+            avgDia ?? "",
+            avgPulse ?? "",
+            category,
+            Number(r.taking_beta_blocker) ? "Yes" : "No",
+            r.notes ?? ""
+        ].map(escapeCsvCell).join(",");
+    });
+
+    const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+
+    const today = new Date().toISOString().slice(0, 10);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `yeabkal-bp-logs-${today}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
+
+document.getElementById("exportCsvBtn").addEventListener("click", exportLogsToCsv);
+
+
+    </script>
+</body>
+</html><script async src="/.netlify/scripts/ar" data-netlify-deploy-id="6b13e9844ce2698b4eda3ce2" data-netlify-site-id="6ddb8841-abe5-4550-b482-e001f8acc640" data-agent-runner-id="6b13e90490e495d1a61f3f1b"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="6ddb8841-abe5-4550-b482-e001f8acc640" data-app-host="app.netlify.com" data-account-tier="free"></script>
