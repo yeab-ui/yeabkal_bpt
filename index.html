@@ -8,13 +8,13 @@
     <meta name="color-scheme" content="dark light">
     <script>(function(){try{var p=localStorage.getItem("bp_theme")||"auto";var d=window.matchMedia("(prefers-color-scheme: dark)").matches;var t=p==="auto"?(d?"dark":"light"):(p==="light"?"light":"dark");document.documentElement.setAttribute("data-theme",t);document.documentElement.classList.toggle("dark",t==="dark");var m=document.getElementById("metaTheme");if(m)m.setAttribute("content",t==="dark"?"#0f172a":"#f1f5f9");}catch(e){}})();</script>
     <meta name="format-detection" content="telephone=no">
-    <title>Yeabkal-BPT - Blood Pressure Monitor</title>
+    <title>Blood Pressure Tracker</title>
 
     <!-- iOS Web App Capable -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Yeabkal-BPT">
+    <meta name="apple-mobile-web-app-title" content="BP Tracker">
 
     <!-- Home Screen Icon (Recommended: 180x180 px PNG) -->
     <link rel="apple-touch-icon" href="https://img.icons8.com/?size=100&id=3iZlKM0ad7Se&format=png&color=000000">
@@ -415,6 +415,9 @@
             body.sidebar-collapsed .sidebar-head { flex-direction: column; padding: 1rem 0 .5rem; gap: .5rem; }
             body.sidebar-collapsed .nav-link { justify-content: center; padding: 0; }
             body.sidebar-collapsed .status-badge { justify-content: center; padding: .7rem 0; }
+            body.sidebar-collapsed .account-copy { display:none; }
+            body.sidebar-collapsed .account-panel { justify-content:center; flex-wrap:wrap; }
+            body.sidebar-collapsed .account-panel .icon-btn { width:36px; }
             body.sidebar-collapsed #collapseBtn svg { transform: rotate(180deg); }
         }
         @media (max-width: 1023.98px) {
@@ -423,10 +426,52 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
         }
+
+        #authGate { position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; padding:1.25rem; background:var(--bg); overflow:auto; }
+        #authGate[hidden] { display:none; }
+        .auth-card { width:100%; max-width:420px; padding:2rem; background:var(--surface); border:1px solid var(--line); border-radius:24px; box-shadow:0 20px 60px var(--shadow); }
+        .auth-card h1 { margin:0; text-align:center; font-size:1.5rem; font-weight:800; color:var(--text); }
+        .auth-card > p { color:var(--text-3); text-align:center; font-size:.9rem; margin:.45rem 0 1.5rem; }
+        .auth-actions { display:flex; gap:.6rem; margin-top:.8rem; }
+        .auth-actions button { flex:1; font-size:13px; padding:0 .5rem; }
+        .auth-error { color:var(--danger-fg)!important; font-size:13px!important; margin:.75rem 0 0!important; }
+        .auth-note { font-size:11px!important; margin:1rem 0 0!important; }
+        .account-panel { display:flex; align-items:center; gap:.65rem; padding:.5rem .35rem; border-bottom:1px solid var(--line); }
+        .account-avatar { width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--hover);color:var(--accent);flex:none; }
+        .account-copy { min-width:0;flex:1;display:flex;flex-direction:column; }
+        .account-copy strong { font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+        .account-copy small { color:var(--text-3);font-size:11px;overflow:hidden;text-overflow:ellipsis; }
+        body.auth-locked #app > #sidebar, body.auth-locked #app > #content, body.auth-locked #app > #fab { visibility:hidden; pointer-events:none; }
+        @media(max-width:480px){ .auth-card{padding:1.4rem;} }
+
     </style>
 </head>
-<body data-route="overview">
+<body data-route="overview" class="auth-locked">
 <div id="app">
+
+
+    <section id="authGate" aria-label="Account sign in">
+      <div class="auth-card">
+        <div class="brand-mark" style="margin:0 auto 1rem"><i data-lucide="activity" class="w-6 h-6"></i></div>
+        <h1 id="authTitle">Welcome back</h1>
+        <p id="authSubtitle">Sign in to access your blood pressure readings.</p>
+        <form id="authForm" class="space-y-3">
+          <label class="label" for="authUsername">Username</label>
+          <input id="authUsername" class="field" autocomplete="username" required placeholder="Username">
+          <label class="label" for="authPassword">Password</label>
+          <input id="authPassword" class="field" type="password" autocomplete="current-password" required placeholder="Password">
+          <label id="authDisplayLabel" class="label" for="authDisplayName" hidden>Display name</label>
+          <input id="authDisplayName" class="field" autocomplete="name" placeholder="Your name" hidden>
+          <button id="authSubmit" class="btn-primary" type="submit">Sign in</button>
+        </form>
+        <p id="authError" role="alert" class="auth-error" hidden></p>
+        <div class="auth-actions">
+          <button id="authModeBtn" class="btn-secondary" type="button">Create an account</button>
+          <button id="authDbBtn" class="btn-secondary" type="button">Database setup</button>
+        </div>
+        <p class="auth-note">Your session stays active on this browser until you log out.</p>
+      </div>
+    </section>
 
     <!-- Drawer backdrop (mobile) -->
     <div id="scrim" aria-hidden="true"></div>
@@ -436,7 +481,7 @@
         <div class="sidebar-head">
             <div class="brand-mark"><i data-lucide="activity" class="w-6 h-6"></i></div>
             <div class="collapsible" style="flex:1;min-width:0">
-                <div class="text-lg font-bold text-white leading-tight">Yeabkal-BPT</div>
+                <div class="text-lg font-bold text-white leading-tight">Blood Pressure Tracker</div>
                 <div class="text-xs text-slate-400" data-i18n="app_tagline">Blood pressure monitor</div>
             </div>
             <button id="closeDrawerBtn" class="icon-btn" type="button" aria-label="Close menu" data-i18n-aria="aria_menu_close"><i data-lucide="x" class="w-6 h-6"></i></button>
@@ -459,6 +504,11 @@
         </nav>
 
         <div class="sidebar-foot">
+            <div id="accountPanel" class="account-panel">
+              <div class="account-avatar"><i data-lucide="user-round" class="w-4 h-4"></i></div>
+              <div class="account-copy"><strong id="accountDisplay">Signed out</strong><small id="accountUsername"></small></div>
+              <button id="logoutBtn" class="icon-btn" type="button" title="Log out" aria-label="Log out"><i data-lucide="log-out" class="w-5 h-5"></i></button>
+            </div>
             <div class="collapsible">
                 <span class="label" style="margin-bottom:.35rem" data-i18n="appearance">Appearance</span>
                 <div class="seg three" role="group" aria-label="Appearance" data-i18n-aria="appearance">
@@ -753,7 +803,7 @@
             </div>
 
             <p class="text-xs text-slate-400 leading-relaxed" data-i18n-html="set_desc">
-                Paste your Turso Auth Token below to sync directly with your database <code class="text-sky-300">bp-yebakal</code>.
+                Paste your Turso Auth Token below to sync directly with your your Turso database. Never paste a token into public source code.
             </p>
 
             <div class="space-y-3">
@@ -790,6 +840,9 @@
     const fmtLong = (s) => parseDate(s).toLocaleDateString(LOCALES[lang] || 'en-US', { weekday: 'short', month: 'short', day: 'numeric' });
     const safeGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
+    const sessionKey = 'bp_active_user';
+    const cacheKey = () => activeUser ? `vitals_bp_logs_user_${activeUser.user_id}` : null;
+    function saveUserCache() { const key = cacheKey(); if (key) safeSet(key, JSON.stringify(logs)); }
 
     // ============================================================
     //  Languages: English (default), Amharic
@@ -818,7 +871,7 @@
             beta_badge: 'Beta blocker', yes: 'Yes', del: 'Delete', aria_delete: 'Delete entry for {d}', confirm_delete: 'Delete the entry for {d}?',
             toast_deleted: 'Entry deleted', toast_del_db_fail: 'Deleted here, but the database delete failed', toast_no_logs: 'No blood pressure logs to export.',
             set_title: 'Turso Database Settings',
-            set_desc: 'Paste your Turso Auth Token below to sync directly with your database <code class="text-sky-300">bp-yebakal</code>.',
+            set_desc: 'Paste your Turso Auth Token below to sync directly with your your Turso database. Never paste a token into public source code.',
             set_endpoint: 'Turso HTTP Endpoint', set_save: 'Save & test connection', set_clear: 'Clear token', fab_log: 'Log',
             cat_pending: 'Pending', cat_pending_d: 'Awaiting readings', cat_normal: 'Normal', cat_normal_d: 'Optimal healthy range',
             cat_elevated: 'Elevated', cat_elevated_d: 'Elevated BP reading', cat_stage1: 'Stage 1', cat_stage1_d: 'High Blood Pressure Stage 1',
@@ -870,17 +923,11 @@
 
 
     // Initial Local Seed Data
-    const DEMO_LOGS = [
-        { log_date: '2026-12-01', morning_sys: 118, morning_dia: 76, morning_pulse: 68, evening_sys: 122, evening_dia: 78, evening_pulse: 70, notes: 'Feeling great' },
-        { log_date: '2026-12-02', morning_sys: 124, morning_dia: 81, morning_pulse: 72, evening_sys: 126, evening_dia: 83, evening_pulse: 74, notes: 'Coffee morning' },
-        { log_date: '2026-12-03', morning_sys: 132, morning_dia: 85, morning_pulse: 75, evening_sys: 138, evening_dia: 88, evening_pulse: 79, notes: 'Stressful day' },
-        { log_date: '2026-12-04', morning_sys: 120, morning_dia: 79, morning_pulse: 69, evening_sys: 124, evening_dia: 80, evening_pulse: 71, notes: 'Regular routine' },
-        { log_date: '2026-12-05', morning_sys: 116, morning_dia: 75, morning_pulse: 66, evening_sys: 119, evening_dia: 77, evening_pulse: 68, notes: 'Weekend calm' }
-    ];
-
-    let logs;
-    try { logs = JSON.parse(safeGet('vitals_bp_logs')) || DEMO_LOGS; } catch (e) { logs = DEMO_LOGS; }
-    let tursoToken = safeGet('turso_auth_token') || "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTY0NjM0ODksImlkIjoiMDFhMjQ1OTAtOGYwMS03MzUxLTk1ZDAtNTVlY2NiNDFjMjI3Iiwia2lkIjoicDRhU0prVVk1aEVfSHlPYWlxRnlUWl9oQ2l5WWJFSGtoa2o5SnA0RjZ6ayIsInJpZCI6ImU1NjRhMmIwLWVhODctNDc2NC05NGI2LTRmZGJiZThkMTQ5YiJ9.RwSf-AiX2YZA3G6lnFkd7WgVoDrs2v0tOZyg88clqX5k1OVp9hD0maQkBEIG7KY3ZW0ASI8MrT6v2NMZXNfUCA";
+    const DEMO_LOGS = [];
+    let logs = [];
+    let activeUser = null;
+    let authMode = 'login';
+let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTY2NTA5MDEsImlkIjoiMDFhMjQ1OTAtOGYwMS03MzUxLTk1ZDAtNTVlY2NiNDFjMjI3Iiwia2lkIjoicDRhU0prVVk1aEVfSHlPYWlxRnlUWl9oQ2l5WWJFSGtoa2o5SnA0RjZ6ayIsInJpZCI6ImU1NjRhMmIwLWVhODctNDc2NC05NGI2LTRmZGJiZThkMTQ5YiJ9.gGhnod48fHuGHjZw4O-DUjaHX2AjLbSpy0TTGEiYZvwL6_DKFxaLkt6tODvnQMeyoANrmLjflN6gsNUgSCYoDw';
     let bpChart = null, pulseChart = null;
     let trendRange = 30;
 
@@ -937,46 +984,137 @@
         });
     }
 
-    // ---------- Sync with Turso DB ----------
+    // ---------- User accounts, sessions and user-scoped Turso data ----------
+    async function ensureSchema() {
+        await queryTurso(`CREATE TABLE IF NOT EXISTS users (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+          password_hash TEXT NOT NULL,
+          display_name TEXT,
+          created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+          updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )`);
+        await queryTurso(`CREATE TABLE IF NOT EXISTS bp_daily_logs (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          log_date TEXT NOT NULL,
+          morning_sys INTEGER, morning_dia INTEGER, morning_pulse INTEGER,
+          evening_sys INTEGER, evening_dia INTEGER, evening_pulse INTEGER,
+          taking_beta_blocker INTEGER DEFAULT 0,
+          notes TEXT,
+          updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE(user_id, log_date)
+        )`);
+    }
+
+    async function passwordDigest(username, password) {
+        if (!window.crypto?.subtle) throw new Error('Secure password hashing is unavailable. Use HTTPS.');
+        // Username prefix provides domain separation; a server-side salted KDF is strongly preferred.
+        const bytes = new TextEncoder().encode(`${username.trim().toLowerCase()}:${password}`);
+        const digest = await crypto.subtle.digest('SHA-256', bytes);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function setAuthError(message) {
+        $('authError').textContent = message;
+        $('authError').hidden = !message;
+    }
+
+    function showAuthGate(mode = 'login') {
+        authMode = mode;
+        document.body.classList.add('auth-locked');
+        $('authGate').hidden = false;
+        $('authTitle').textContent = mode === 'register' ? 'Create your account' : 'Welcome back';
+        $('authSubtitle').textContent = mode === 'register' ? 'Create an account to keep your readings private to your profile.' : 'Sign in to access your blood pressure readings.';
+        $('authSubmit').textContent = mode === 'register' ? 'Create account' : 'Sign in';
+        $('authModeBtn').textContent = mode === 'register' ? 'Back to sign in' : 'Create an account';
+        $('authDisplayLabel').hidden = mode !== 'register';
+        $('authDisplayName').hidden = mode !== 'register';
+        $('authPassword').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
+        setAuthError('');
+    }
+
+    function setActiveUser(user) {
+        activeUser = { user_id: Number(user.id ?? user.user_id), username: user.username, display_name: user.display_name || user.username };
+        safeSet(sessionKey, JSON.stringify(activeUser));
+        const cached = safeGet(cacheKey());
+        try { logs = cached ? JSON.parse(cached) : []; } catch { logs = []; }
+        $('accountDisplay').textContent = activeUser.display_name;
+        $('accountUsername').textContent = '@' + activeUser.username;
+        $('authGate').hidden = true;
+        document.body.classList.remove('auth-locked');
+        saveUserCache();
+        render();
+        syncWithTurso();
+    }
+
+    async function authenticate(username, password, displayName = '') {
+        if (!tursoToken) throw new Error('Add your Turso database token using Database setup first.');
+        await ensureSchema();
+        const cleanName = username.trim();
+        if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(cleanName)) throw new Error('Username must be 3–32 characters (letters, numbers, dot, underscore or hyphen).');
+        const hash = await passwordDigest(cleanName, password);
+        if (authMode === 'register') {
+            if (password.length < 10) throw new Error('Use a password with at least 10 characters.');
+            const name = displayName.trim() || cleanName;
+            await queryTurso('INSERT INTO users (username, password_hash, display_name) VALUES (?, ?, ?)', [cleanName, hash, name]);
+        }
+        const rows = await queryTurso('SELECT id, username, display_name FROM users WHERE username = ? AND password_hash = ?', [cleanName, hash]);
+        if (!rows?.length) throw new Error('Incorrect username or password.');
+        if (authMode === 'register' && cleanName.toLowerCase() === 'yeabkal_endale') {
+            // This explicitly requested initial migration assigns the pre-existing dataset to this account.
+            await queryTurso('UPDATE bp_daily_logs SET user_id = ? WHERE user_id <> ?', [Number(rows[0].id), Number(rows[0].id)]);
+        }
+        setActiveUser(rows[0]);
+    }
+
     async function syncWithTurso() {
-        if (!tursoToken) {
+        if (!tursoToken || !activeUser) {
             updateConnectionStatus(false, 'status_demo');
             return;
         }
-
         try {
-            await queryTurso(`
-                CREATE TABLE IF NOT EXISTS bp_daily_logs (
-                    log_date TEXT PRIMARY KEY,
-                    morning_sys INTEGER,
-                    morning_dia INTEGER,
-                    morning_pulse INTEGER,
-                    evening_sys INTEGER,
-                    evening_dia INTEGER,
-                    evening_pulse INTEGER,
-                    taking_beta_blocker INTEGER DEFAULT 0,
-                    notes TEXT,
-                    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-                )
-            `);
-
-            // Add the beta blocker column to tables created before it existed
-            try {
-                await queryTurso("ALTER TABLE bp_daily_logs ADD COLUMN taking_beta_blocker INTEGER DEFAULT 0");
-            } catch (e) { /* Column already exists */ }
-
-            const remoteRows = await queryTurso("SELECT * FROM bp_daily_logs ORDER BY log_date ASC");
-            if (remoteRows) {
-                logs = remoteRows;
-                safeSet('vitals_bp_logs', JSON.stringify(logs));
-            }
+            await ensureSchema();
+            const remoteRows = await queryTurso(
+              'SELECT id, user_id, log_date, morning_sys, morning_dia, morning_pulse, evening_sys, evening_dia, evening_pulse, taking_beta_blocker, notes, updated_at FROM bp_daily_logs WHERE user_id = ? ORDER BY log_date ASC',
+              [activeUser.user_id]
+            );
+            logs = remoteRows || [];
+            saveUserCache();
             updateConnectionStatus(true, 'status_live');
             render();
         } catch (err) {
-            console.error("Database Sync Error:", err);
+            console.error('Database Sync Error:', err);
             updateConnectionStatus(false, 'status_error');
         }
     }
+
+    $('authForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        $('authSubmit').disabled = true;
+        $('authSubmit').textContent = authMode === 'register' ? 'Creating…' : 'Signing in…';
+        try {
+            await authenticate($('authUsername').value, $('authPassword').value, $('authDisplayName').value);
+        } catch (err) {
+            setAuthError(err.message || 'Unable to authenticate.');
+        } finally {
+            $('authSubmit').disabled = false;
+            $('authSubmit').textContent = authMode === 'register' ? 'Create account' : 'Sign in';
+        }
+    });
+    $('authModeBtn').addEventListener('click', () => showAuthGate(authMode === 'login' ? 'register' : 'login'));
+    $('authDbBtn').addEventListener('click', () => {
+        $('settingsModal').classList.remove('hidden');
+        $('tursoTokenInput').value = tursoToken;
+    });
+    $('logoutBtn').addEventListener('click', () => {
+        try { localStorage.removeItem(sessionKey); } catch {}
+        activeUser = null; logs = [];
+        $('accountDisplay').textContent = 'Signed out';
+        $('accountUsername').textContent = '';
+        showAuthGate('login');
+        render();
+    });
 
     function updateConnectionStatus(connected, key) {
         lastStatus = { connected, key };
@@ -1022,6 +1160,7 @@
     }
 
     function applyRoute() {
+        if (!activeUser) { showAuthGate('login'); return; }
         const route = currentRoute();
         document.body.dataset.route = route;
 
@@ -1132,7 +1271,7 @@
         entry.taking_beta_blocker = takingBetaBlocker;
 
         logs.sort((a, b) => new Date(a.log_date) - new Date(b.log_date));
-        safeSet('vitals_bp_logs', JSON.stringify(logs));
+        saveUserCache();
         render();
 
         // Clear inputs
@@ -1147,23 +1286,23 @@
         navigate('overview');
 
         // Remote Upsert if Turso Token exists
-        if (tursoToken) {
+        if (tursoToken && activeUser) {
             const sysCol = `${period}_sys`;
             const diaCol = `${period}_dia`;
             const pulseCol = `${period}_pulse`;
 
             try {
                 await queryTurso(`
-                    INSERT INTO bp_daily_logs (log_date, ${sysCol}, ${diaCol}, ${pulseCol}, taking_beta_blocker, notes)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                    ON CONFLICT(log_date) DO UPDATE SET
+                    INSERT INTO bp_daily_logs (user_id, log_date, ${sysCol}, ${diaCol}, ${pulseCol}, taking_beta_blocker, notes)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(user_id, log_date) DO UPDATE SET
                       ${sysCol} = COALESCE(excluded.${sysCol}, bp_daily_logs.${sysCol}),
                       ${diaCol} = COALESCE(excluded.${diaCol}, bp_daily_logs.${diaCol}),
                       ${pulseCol} = COALESCE(excluded.${pulseCol}, bp_daily_logs.${pulseCol}),
                       taking_beta_blocker = COALESCE(excluded.taking_beta_blocker, bp_daily_logs.taking_beta_blocker),
                       notes = COALESCE(excluded.notes, bp_daily_logs.notes),
                       updated_at = CURRENT_TIMESTAMP
-                `, [date, sys, dia, pulse, takingBetaBlocker, notes]);
+                `, [activeUser.user_id, date, sys, dia, pulse, takingBetaBlocker, notes]);
                 syncWithTurso();
             } catch (err) {
                 showToast(T('toast_save_db_fail', { e: err.message }), 'error');
@@ -1174,13 +1313,13 @@
     // ---------- Delete Row ----------
     async function deleteRow(date) {
         logs = logs.filter(l => l.log_date !== date);
-        safeSet('vitals_bp_logs', JSON.stringify(logs));
+        saveUserCache();
         render();
         showToast(T('toast_deleted'));
 
-        if (tursoToken) {
+        if (tursoToken && activeUser) {
             try {
-                await queryTurso("DELETE FROM bp_daily_logs WHERE log_date = ?", [date]);
+                await queryTurso("DELETE FROM bp_daily_logs WHERE user_id = ? AND log_date = ?", [activeUser.user_id, date]);
             } catch (err) {
                 console.error("Delete failed:", err);
                 showToast(T('toast_del_db_fail'), 'error');
@@ -1497,7 +1636,7 @@
 
         const link = document.createElement("a");
         link.href = url;
-        link.download = `yeabkal-bp-logs-${todayStr()}.csv`;
+        link.download = `bp-logs-${todayStr()}.csv`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -1573,11 +1712,27 @@
         if (safeGet('bp_sidebar_collapsed') === '1') document.body.classList.add('sidebar-collapsed');
         $('logDate').value = todayStr();
         setPeriod(guessPeriod());
-        render();
-        applyRoute();
         refreshIcons();
-        if (tursoToken) syncWithTurso();
-        else updateConnectionStatus(false, 'status_demo');
+        const savedSession = safeGet(sessionKey);
+        if (savedSession) {
+            try {
+                const session = JSON.parse(savedSession);
+                if (session?.user_id && session?.username) {
+                    activeUser = session;
+                    $('accountDisplay').textContent = activeUser.display_name || activeUser.username;
+                    $('accountUsername').textContent = '@' + activeUser.username;
+                    const cached = safeGet(cacheKey());
+                    logs = cached ? JSON.parse(cached) : [];
+                    $('authGate').hidden = true;
+                    document.body.classList.remove('auth-locked');
+                    render();
+                    applyRoute();
+                    syncWithTurso();
+                } else showAuthGate('login');
+            } catch { showAuthGate('login'); }
+        } else showAuthGate('login');
+        if (!tursoToken) updateConnectionStatus(false, 'status_demo');
+        refreshIcons();
     });
 
     // Refresh "Today" + default date when the PWA is reopened from the background (possibly on a new day)
