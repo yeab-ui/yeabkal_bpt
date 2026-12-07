@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0f172a" id="metaTheme">
     <meta name="color-scheme" content="dark light">
-    <script>(function(){try{var p=localStorage.getItem("bp_theme")||"auto";var d=window.matchMedia("(prefers-color-scheme: dark)").matches;var t=p==="auto"?(d?"dark":"light"):(p==="light"?"light":"dark");document.documentElement.setAttribute("data-theme",t);document.documentElement.classList.toggle("dark",t==="dark");var m=document.getElementById("metaTheme");if(m)m.setAttribute("content",t==="dark"?"#0f172a":"#f1f5f9");}catch(e){}})();</script>
+    <script>(function(){try{var p=localStorage.getItem("bp_theme");var d=window.matchMedia("(prefers-color-scheme: dark)").matches;var c=p==="custom";var t=c||p==="light"?"light":(p==="dark"?"dark":(d?"dark":"light"));var r=document.documentElement;r.setAttribute("data-theme",t);if(c)r.setAttribute("data-palette","custom");r.classList.toggle("dark",t==="dark");var m=document.getElementById("metaTheme");if(m)m.setAttribute("content",t==="dark"?"#0f172a":(c?"#fffbea":"#f1f5f9"));}catch(e){}})();</script>
     <meta name="format-detection" content="telephone=no">
     <title>Blood Pressure Tracker</title>
 
@@ -392,6 +392,19 @@
         html[data-theme="light"] .border-slate-700 { border-color: var(--line); }
         html[data-theme="light"] .card { box-shadow: 0 1px 2px rgba(15, 23, 42, .06); }
 
+        /* ---------- Custom theme "Med In Ethiopia": white + yellow, light mode only ---------- */
+        html[data-theme="light"][data-palette="custom"] {
+            --bg: #fffbea; --surface: #ffffff; --surface-2: #fffdf5;
+            --line: #f1e2a0; --line-soft: #f8efc4; --border-strong: #d4b52a;
+            --hover: #fef3c7; --hover-2: #fde68a; --input-bg: #fffef9;
+            --accent: #facc15; --accent-press: #eab308; --on-accent: #3b2a00;
+            --focus-ring: rgba(250, 204, 21, .45); --topbar-bg: rgba(255, 251, 234, .92);
+        }
+        html[data-palette="custom"] .text-sky-300, html[data-palette="custom"] .text-sky-400,
+        html[data-palette="custom"] .account-avatar, html[data-palette="custom"] .lang-opt .chk { color: #a16207; }
+        html[data-palette="custom"] .bg-sky-500\/10 { background-color: rgba(250, 204, 21, .2); }
+        html[data-palette="custom"] .border-sky-500\/25 { border-color: rgba(202, 138, 4, .4); }
+
         /* ---------- Desktop ---------- */
         @media (min-width: 1024px) {
             #sidebar {
@@ -451,26 +464,25 @@
 
 
     <section id="authGate" aria-label="Account sign in">
-      <div class="auth-card">
-        <div class="brand-mark" style="margin:0 auto 1rem"><i data-lucide="activity" class="w-6 h-6"></i></div>
-        <h1 id="authTitle">Welcome back</h1>
-        <p id="authSubtitle">Sign in to access your blood pressure readings.</p>
-        <form id="authForm" class="space-y-3">
-          <label class="label" for="authUsername">Username</label>
-          <input id="authUsername" class="field" autocomplete="username" required placeholder="Username">
-          <label class="label" for="authPassword">Password</label>
-          <input id="authPassword" class="field" type="password" autocomplete="current-password" required placeholder="Password">
-          <label id="authDisplayLabel" class="label" for="authDisplayName" hidden>Display name</label>
-          <input id="authDisplayName" class="field" autocomplete="name" placeholder="Your name" hidden>
-          <button id="authSubmit" class="btn-primary" type="submit">Sign in</button>
-        </form>
-        <p id="authError" role="alert" class="auth-error" hidden></p>
-        <div class="auth-actions">
-          <button id="authModeBtn" class="btn-secondary" type="button">Create an account</button>
-          <button id="authDbBtn" class="btn-secondary" type="button">Database setup</button>
+        <div class="auth-card">
+            <div class="brand-mark" style="margin:0 auto 1rem"><i data-lucide="activity" class="w-6 h-6"></i></div>
+            <h1 id="authTitle">Welcome back</h1>
+            <p id="authSubtitle">Sign in to access your blood pressure readings.</p>
+            <form id="authForm" class="space-y-3">
+                <label class="label" for="authUsername">Username</label>
+                <input id="authUsername" class="field" autocomplete="username" required placeholder="Username">
+                <label class="label" for="authPassword">Password</label>
+                <input id="authPassword" class="field" type="password" autocomplete="current-password" required placeholder="Password">
+                <label id="authDisplayLabel" class="label" for="authDisplayName" hidden>Display name</label>
+                <input id="authDisplayName" class="field" autocomplete="name" placeholder="Your name" hidden>
+                <button id="authSubmit" class="btn-primary" type="submit">Sign in</button>
+            </form>
+            <p id="authError" role="alert" class="auth-error" hidden></p>
+            <div class="auth-actions">
+                <button id="authModeBtn" class="btn-secondary" type="button">Create an account</button>
+            </div>
+            <p class="auth-note">Your session stays active on this browser until you log out.</p>
         </div>
-        <p class="auth-note">Your session stays active on this browser until you log out.</p>
-      </div>
     </section>
 
     <!-- Drawer backdrop (mobile) -->
@@ -505,17 +517,17 @@
 
         <div class="sidebar-foot">
             <div id="accountPanel" class="account-panel">
-              <div class="account-avatar"><i data-lucide="user-round" class="w-4 h-4"></i></div>
-              <div class="account-copy"><strong id="accountDisplay">Signed out</strong><small id="accountUsername"></small></div>
-              <button id="logoutBtn" class="icon-btn" type="button" title="Log out" aria-label="Log out"><i data-lucide="log-out" class="w-5 h-5"></i></button>
+                <div class="account-avatar"><i data-lucide="user-round" class="w-4 h-4"></i></div>
+                <div class="account-copy"><strong id="accountDisplay">Signed out</strong><small id="accountUsername"></small></div>
+                <button id="logoutBtn" class="icon-btn" type="button" title="Log out" aria-label="Log out"><i data-lucide="log-out" class="w-5 h-5"></i></button>
             </div>
             <div class="collapsible">
                 <span class="label" style="margin-bottom:.35rem" data-i18n="appearance">Appearance</span>
-                <div class="seg three" role="group" aria-label="Appearance" data-i18n-aria="appearance">
-                    <button type="button" class="seg-btn" data-theme-pref="auto" aria-pressed="false"><i data-lucide="monitor" class="w-4 h-4"></i><span data-i18n="auto">Auto</span></button>
-                    <button type="button" class="seg-btn" data-theme-pref="light" aria-pressed="false"><i data-lucide="sun" class="w-4 h-4"></i><span data-i18n="light">Light</span></button>
-                    <button type="button" class="seg-btn" data-theme-pref="dark" aria-pressed="false"><i data-lucide="moon" class="w-4 h-4"></i><span data-i18n="dark">Dark</span></button>
-                </div>
+                <select id="themeSelect" class="field" style="min-height:48px" aria-label="Appearance" data-i18n-aria="appearance">
+                    <option value="dark" data-i18n="dark">Dark</option>
+                    <option value="light" data-i18n="light">Light</option>
+                    <option value="custom" data-i18n="theme_custom">Med In Ethiopia</option>
+                </select>
             </div>
             <div class="collapsible">
                 <label for="langSelect" class="label" style="margin-bottom:.35rem" data-i18n="language">Language</label>
@@ -677,6 +689,26 @@
                                 <p class="text-xs text-slate-400 mt-3 text-center" data-i18n="units_hint">mmHg for blood pressure, BPM for pulse (optional)</p>
                             </div>
 
+                            <div class="card p-4 space-y-3" id="goalCard">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="flex items-center gap-2 text-sm font-semibold text-slate-200"><i data-lucide="stethoscope" class="w-4 h-4 text-sky-400"></i><span data-i18n="goal_title">Doctor’s goal</span></span>
+                                    <button type="button" id="goalEditBtn" class="btn-secondary" style="width:auto;padding:.35rem .8rem" data-i18n="goal_edit">Edit</button>
+                                </div>
+                                <p id="goalText" class="text-xs text-slate-400"></p>
+                                <div id="goalLive"></div>
+                                <div id="goalEdit" class="hidden space-y-3">
+                                    <div class="grid grid-cols-3 gap-3">
+                                        <input type="number" id="goalSysIn" min="80" max="200" inputmode="numeric" class="field field-num" aria-label="Systolic goal">
+                                        <input type="number" id="goalDiaIn" min="40" max="130" inputmode="numeric" class="field field-num" aria-label="Diastolic goal">
+                                        <input type="number" id="goalPulseIn" min="40" max="160" inputmode="numeric" class="field field-num" aria-label="Pulse goal">
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button type="button" id="goalSaveBtn" class="btn-primary" data-i18n="goal_save">Save goal</button>
+                                        <button type="button" id="goalCancelBtn" class="btn-secondary" data-i18n="goal_cancel">Cancel</button>
+                                    </div>
+                                </div>
+                            </div>
+
                             <label for="takingBetaBlocker" class="switch-row">
                                 <span class="flex items-center gap-2 text-sm font-semibold text-slate-200">
                                     <i data-lucide="pill" class="w-4 h-4 text-sky-400"></i><span data-i18n="beta">Took beta blocker today</span>
@@ -764,16 +796,16 @@
                         <div class="table-wrap custom-scrollbar">
                             <table class="text-slate-300">
                                 <thead>
-                                    <tr>
-                                        <th data-i18n="date">Date</th>
-                                        <th data-i18n="morning">Morning</th>
-                                        <th data-i18n="evening">Evening</th>
-                                        <th data-i18n="daily_avg">Daily average</th>
-                                        <th data-i18n="heart_rate">Heart rate</th>
-                                        <th data-i18n="th_status">Status</th>
-                                        <th data-i18n="th_meds">Meds</th>
-                                        <th style="text-align:right" data-i18n="th_action">Action</th>
-                                    </tr>
+                                <tr>
+                                    <th data-i18n="date">Date</th>
+                                    <th data-i18n="morning">Morning</th>
+                                    <th data-i18n="evening">Evening</th>
+                                    <th data-i18n="daily_avg">Daily average</th>
+                                    <th data-i18n="heart_rate">Heart rate</th>
+                                    <th data-i18n="th_status">Status</th>
+                                    <th data-i18n="th_meds">Meds</th>
+                                    <th style="text-align:right" data-i18n="th_action">Action</th>
+                                </tr>
                                 </thead>
                                 <tbody id="logsTableBody"></tbody>
                             </table>
@@ -875,7 +907,10 @@
             set_endpoint: 'Turso HTTP Endpoint', set_save: 'Save & test connection', set_clear: 'Clear token', fab_log: 'Log',
             cat_pending: 'Pending', cat_pending_d: 'Awaiting readings', cat_normal: 'Normal', cat_normal_d: 'Optimal healthy range',
             cat_elevated: 'Elevated', cat_elevated_d: 'Elevated BP reading', cat_stage1: 'Stage 1', cat_stage1_d: 'High Blood Pressure Stage 1',
-            cat_stage2: 'Stage 2', cat_stage2_d: 'High Blood Pressure Stage 2', cat_crisis: 'Crisis', cat_crisis_d: 'Consult doctor immediately'
+            cat_stage2: 'Stage 2', cat_stage2_d: 'High Blood Pressure Stage 2', cat_crisis: 'Crisis', cat_crisis_d: 'Consult doctor immediately',
+            goal_title: 'Doctor’s goal', goal_text: 'Stay at or below {s}/{d} mmHg · pulse at or below {p} BPM', goal_edit: 'Edit', goal_save: 'Save goal', goal_cancel: 'Cancel',
+            goal_enter: 'Enter a reading to compare it with your goal.', goal_above: '{n} above goal', goal_within: 'Within goal',
+            goal_consult: 'Above your doctor’s limit — re-consult your doctor as advised.', goal_invalid: 'Enter valid goal values (systolic must be higher than diastolic).', goal_saved: 'Goal saved', theme_custom: 'Med In Ethiopia'
         },
         am: {
             app_tagline: 'የደም ግፊት መቆጣጠሪያ', nav_overview: 'አጠቃላይ እይታ', nav_log: 'የደም ግፊት መዝግብ', nav_trends: 'የግፊት አዝማሚያ', nav_history: 'ታሪክ እና አማካዮች',
@@ -904,7 +939,10 @@
             set_endpoint: 'Turso HTTP የመጨረሻ ነጥብ', set_save: 'አስቀምጥና ግንኙነት ሞክር', set_clear: 'ቶኬን አጽዳ', fab_log: 'መዝግብ',
             cat_pending: 'በመጠባበቅ ላይ', cat_pending_d: 'መለኪያ በመጠበቅ ላይ', cat_normal: 'መደበኛ', cat_normal_d: 'ጤናማ ምቹ ክልል',
             cat_elevated: 'ከፍ ያለ', cat_elevated_d: 'ከፍ ያለ የደም ግፊት መለኪያ', cat_stage1: 'ደረጃ 1', cat_stage1_d: 'ከፍተኛ የደም ግፊት ደረጃ 1',
-            cat_stage2: 'ደረጃ 2', cat_stage2_d: 'ከፍተኛ የደም ግፊት ደረጃ 2', cat_crisis: 'አደገኛ', cat_crisis_d: 'ወዲያውኑ ሐኪም ያማክሩ'
+            cat_stage2: 'ደረጃ 2', cat_stage2_d: 'ከፍተኛ የደም ግፊት ደረጃ 2', cat_crisis: 'አደገኛ', cat_crisis_d: 'ወዲያውኑ ሐኪም ያማክሩ',
+            goal_title: 'የሐኪም ግብ', goal_text: 'ከ{s}/{d} mmHg በታች ወይም እኩል ይሁኑ · የልብ ምት ከ{p} በታች ወይም እኩል', goal_edit: 'አርም', goal_save: 'ግብ አስቀምጥ', goal_cancel: 'ሰርዝ',
+            goal_enter: 'ከግብዎ ጋር ለማነጻጸር መለኪያ ያስገቡ።', goal_above: 'ከግቡ በ{n} በላይ', goal_within: 'በግቡ ውስጥ',
+            goal_consult: 'ከሐኪምዎ ገደብ በላይ ነው — እንደተመከረው ሐኪምዎን ያማክሩ።', goal_invalid: 'ትክክለኛ ግብ ያስገቡ (ሲስቶሊክ ከዲያስቶሊክ መብለጥ አለበት)።', goal_saved: 'ግቡ ተቀምጧል', theme_custom: 'Med In Ethiopia'
         }
     };
     const LOCALES = { en: 'en-US', am: 'am-ET' };
@@ -936,8 +974,8 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
         if (!sys || !dia) return { key: 'pending', get label() { return T('cat_pending'); }, color: 'bg-slate-700 text-slate-200', accent: 'var(--cat-pending)', get desc() { return T('cat_pending_d'); } };
         if (sys >= 180 || dia >= 120) return { key: 'crisis', get label() { return T('cat_crisis'); }, color: 'bg-red-600 text-white', accent: 'var(--cat-crisis)', get desc() { return T('cat_crisis_d'); } };
         if (sys >= 140 || dia >= 90) return { key: 'stage2', get label() { return T('cat_stage2'); }, color: 'bg-rose-500 text-white', accent: 'var(--cat-stage2)', get desc() { return T('cat_stage2_d'); } };
-        if ((sys >= 130 && sys <= 139) || (dia >= 80 && dia <= 89)) return { key: 'stage1', get label() { return T('cat_stage1'); }, color: 'bg-amber-400 text-slate-900', accent: 'var(--cat-stage1)', get desc() { return T('cat_stage1_d'); } };
-        if ((sys >= 120 && sys <= 129) && dia < 80) return { key: 'elevated', get label() { return T('cat_elevated'); }, color: 'bg-yellow-300 text-slate-900', accent: 'var(--cat-elevated)', get desc() { return T('cat_elevated_d'); } };
+        if (sys >= 130 || dia >= 80) return { key: 'stage1', get label() { return T('cat_stage1'); }, color: 'bg-amber-400 text-slate-900', accent: 'var(--cat-stage1)', get desc() { return T('cat_stage1_d'); } };
+        if (sys >= 120) return { key: 'elevated', get label() { return T('cat_elevated'); }, color: 'bg-yellow-300 text-slate-900', accent: 'var(--cat-elevated)', get desc() { return T('cat_elevated_d'); } };
         return { key: 'normal', get label() { return T('cat_normal'); }, color: 'bg-emerald-400 text-slate-900', accent: 'var(--cat-normal)', get desc() { return T('cat_normal_d'); } };
     }
 
@@ -1004,6 +1042,13 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
           notes TEXT,
           updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
           UNIQUE(user_id, log_date)
+        )`);
+        await queryTurso(`CREATE TABLE IF NOT EXISTS bp_goals (
+          user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+          goal_sys INTEGER NOT NULL DEFAULT 135,
+          goal_dia INTEGER NOT NULL DEFAULT 85,
+          goal_pulse INTEGER DEFAULT 80,
+          updated_at TEXT DEFAULT CURRENT_TIMESTAMP
         )`);
     }
 
@@ -1080,6 +1125,14 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
               [activeUser.user_id]
             );
             logs = remoteRows || [];
+            try {
+                const g = await queryTurso('SELECT goal_sys, goal_dia, goal_pulse FROM bp_goals WHERE user_id = ?', [activeUser.user_id]);
+                if (g && g[0]) {
+                    goal = { sys: +g[0].goal_sys, dia: +g[0].goal_dia, pulse: g[0].goal_pulse ? +g[0].goal_pulse : null };
+                    goalOwner = activeUser.user_id;
+                    safeSet(goalKey(), JSON.stringify(goal));
+                }
+            } catch (e) { console.error('Goal load error:', e); }
             saveUserCache();
             updateConnectionStatus(true, 'status_live');
             render();
@@ -1103,10 +1156,6 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
         }
     });
     $('authModeBtn').addEventListener('click', () => showAuthGate(authMode === 'login' ? 'register' : 'login'));
-    $('authDbBtn').addEventListener('click', () => {
-        $('settingsModal').classList.remove('hidden');
-        $('tursoTokenInput').value = tursoToken;
-    });
     $('logoutBtn').addEventListener('click', () => {
         try { localStorage.removeItem(sessionKey); } catch {}
         activeUser = null; logs = [];
@@ -1310,6 +1359,63 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
         }
     });
 
+    // ---------- Doctor's goal ----------
+    const DEFAULT_GOAL = { sys: 135, dia: 85, pulse: 80 };   // from doctor's note: re-consult above 135/85 or pulse above 80
+    let goal = { ...DEFAULT_GOAL }, goalOwner = null;
+    const goalKey = () => activeUser ? `vitals_bp_goal_user_${activeUser.user_id}` : null;
+    function loadGoalCache() {
+        goalOwner = activeUser ? activeUser.user_id : null;
+        goal = { ...DEFAULT_GOAL };
+        const c = goalKey() && safeGet(goalKey());
+        if (c) { try { const g = JSON.parse(c); if (g.sys && g.dia) goal = { sys: +g.sys, dia: +g.dia, pulse: g.pulse ? +g.pulse : null }; } catch {} }
+    }
+    function goalCompare(s, d, p) {
+        const cell = (label, v, g) => {
+            if (!g || !v) return '';
+            const diff = Math.round((v - g) * 10) / 10, over = diff > 0;
+            return `<div class="mini"><div class="text-xs text-slate-400">${label}</div>
+                <div class="mt-0.5 font-semibold tabular-nums ${over ? 'text-rose-400' : 'text-emerald-400'}">${v} <span class="text-xs font-medium text-slate-400">/ ${g}</span></div>
+                <div class="text-xs ${over ? 'text-rose-300' : 'text-emerald-300'}">${over ? T('goal_above', { n: diff }) : T('goal_within')}</div></div>`;
+        };
+        const cells = cell(T('systolic'), s, goal.sys) + cell(T('diastolic'), d, goal.dia) + cell(T('pulse'), p, goal.pulse);
+        if (!cells) return '';
+        const anyOver = (s > goal.sys) || (d > goal.dia) || (goal.pulse && p > goal.pulse);
+        return `<div class="grid grid-cols-3 gap-2">${cells}</div>` + (anyOver ? `<p class="text-xs text-rose-300 mt-2">${T('goal_consult')}</p>` : '');
+    }
+    function updateGoalLive() {
+        const s = parseFloat($('systolic').value), d = parseFloat($('diastolic').value), p = parseFloat($('pulse').value);
+        $('goalLive').innerHTML = (s || d || p) ? goalCompare(s, d, p) : `<p class="text-xs text-slate-400">${T('goal_enter')}</p>`;
+    }
+    function renderGoal() {
+        if (!$('goalText')) return;
+        if (goalOwner !== (activeUser ? activeUser.user_id : null)) loadGoalCache();
+        $('goalText').textContent = T('goal_text', { s: goal.sys, d: goal.dia, p: goal.pulse || '--' });
+        updateGoalLive();
+    }
+    async function saveGoal() {
+        const s = parseInt($('goalSysIn').value), d = parseInt($('goalDiaIn').value), p = parseInt($('goalPulseIn').value) || null;
+        if (!(s > 0) || !(d > 0) || s <= d) { showToast(T('goal_invalid'), 'error'); return; }
+        goal = { sys: s, dia: d, pulse: p };
+        if (goalKey()) safeSet(goalKey(), JSON.stringify(goal));
+        $('goalEdit').classList.add('hidden');
+        render();
+        showToast(T('goal_saved'));
+        if (tursoToken && activeUser) {
+            try {
+                await queryTurso(`INSERT INTO bp_goals (user_id, goal_sys, goal_dia, goal_pulse) VALUES (?, ?, ?, ?)
+                    ON CONFLICT(user_id) DO UPDATE SET goal_sys = excluded.goal_sys, goal_dia = excluded.goal_dia, goal_pulse = excluded.goal_pulse, updated_at = CURRENT_TIMESTAMP`,
+                    [activeUser.user_id, s, d, p]);
+            } catch (err) { showToast(T('toast_save_db_fail', { e: err.message }), 'error'); }
+        }
+    }
+    $('goalEditBtn').addEventListener('click', () => {
+        $('goalSysIn').value = goal.sys; $('goalDiaIn').value = goal.dia; $('goalPulseIn').value = goal.pulse || '';
+        $('goalEdit').classList.toggle('hidden');
+    });
+    $('goalCancelBtn').addEventListener('click', () => $('goalEdit').classList.add('hidden'));
+    $('goalSaveBtn').addEventListener('click', saveGoal);
+    ['systolic', 'diastolic', 'pulse'].forEach(id => $(id).addEventListener('input', updateGoalLive));
+
     // ---------- Delete Row ----------
     async function deleteRow(date) {
         logs = logs.filter(l => l.log_date !== date);
@@ -1357,6 +1463,7 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
     const readingCount = (l) => (l.morning_sys && l.morning_dia ? 1 : 0) + (l.evening_sys && l.evening_dia ? 1 : 0);
 
     function render() {
+        renderGoal();
         renderOverview();
         renderHistory();
         if (currentRoute() === 'trends') renderCharts();
@@ -1408,7 +1515,8 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
             </div>`;
         $('heroSplit').innerHTML =
             part(T('morning'), latest.morning_sys, latest.morning_dia, latest.morning_pulse) +
-            part(T('evening'), latest.evening_sys, latest.evening_dia, latest.evening_pulse);
+            part(T('evening'), latest.evening_sys, latest.evening_dia, latest.evening_pulse) +
+            `<div style="grid-column:1/-1"><div class="text-xs text-slate-400 mb-1">${T('goal_title')}</div>${goalCompare(aS, aD, calcAvg([latest.morning_pulse, latest.evening_pulse]))}</div>`;
     }
 
     function renderToday() {
@@ -1648,26 +1756,28 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
     //  Theme (Auto follows the phone / OS, Light and Dark are manual)
     // ============================================================
     const THEME_KEY = 'bp_theme';
-    let themePref = ['auto', 'light', 'dark'].includes(safeGet(THEME_KEY)) ? safeGet(THEME_KEY) : 'auto';
+    // dark | light | custom ("Med In Ethiopia": white + yellow, light mode only). No saved choice follows the device.
+    let themePref = ['dark', 'light', 'custom'].includes(safeGet(THEME_KEY)) ? safeGet(THEME_KEY) : 'system';
     const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
-    const effectiveTheme = () => themePref === 'auto' ? (darkMQ.matches ? 'dark' : 'light') : themePref;
+    const effectiveTheme = () => themePref === 'system' ? (darkMQ.matches ? 'dark' : 'light') : (themePref === 'custom' ? 'light' : themePref);
 
     function applyTheme() {
         const t = effectiveTheme();
         const root = document.documentElement;
         root.dataset.theme = t;
+        if (themePref === 'custom') root.dataset.palette = 'custom'; else delete root.dataset.palette;
         root.classList.toggle('dark', t === 'dark');
-        $('metaTheme').setAttribute('content', t === 'dark' ? '#0f172a' : '#f1f5f9');
+        $('metaTheme').setAttribute('content', t === 'dark' ? '#0f172a' : (themePref === 'custom' ? '#fffbea' : '#f1f5f9'));
         $('themeBtn').setAttribute('aria-label', t === 'dark' ? T('aria_theme_to_light') : T('aria_theme_to_dark'));
-        document.querySelectorAll('[data-theme-pref]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themePref === themePref)));
+        $('themeSelect').value = themePref === 'system' ? t : themePref;
         if (currentRoute() === 'trends' && logs.length) renderCharts();   // charts use canvas colours, so redraw
     }
     function setThemePref(p) { themePref = p; safeSet(THEME_KEY, p); applyTheme(); }
 
     $('themeBtn').addEventListener('click', () => setThemePref(effectiveTheme() === 'dark' ? 'light' : 'dark'));
-    document.querySelectorAll('[data-theme-pref]').forEach(b => b.addEventListener('click', () => setThemePref(b.dataset.themePref)));
-    (darkMQ.addEventListener ? darkMQ.addEventListener('change', () => { if (themePref === 'auto') applyTheme(); })
-                             : darkMQ.addListener(() => { if (themePref === 'auto') applyTheme(); }));
+    $('themeSelect').addEventListener('change', (e) => setThemePref(e.target.value));
+    (darkMQ.addEventListener ? darkMQ.addEventListener('change', () => { if (themePref === 'system') applyTheme(); })
+                             : darkMQ.addListener(() => { if (themePref === 'system') applyTheme(); }));
 
     // ============================================================
     //  Language switching
