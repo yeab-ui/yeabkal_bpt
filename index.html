@@ -244,6 +244,9 @@
         body[data-route="log"] .page { padding-bottom: 0; }
 
         /* ---------- Views ---------- */
+        .tag { min-height: 44px; padding: .5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: inherit; font-weight: 600; font-size: .85rem; }
+        .tag[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+        body[data-route="exercise"] #fab, body[data-route="diet"] #fab, body[data-route="habits"] #fab, body[data-route="activity"] #fab { display: none; }
         .view { display: none; }
         .view.active { display: block; animation: viewIn .18s ease-out; }
         @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -513,6 +516,18 @@
             <a class="nav-link" href="#/history" data-route="history" title="History and daily averages" data-i18n-title="nav_history">
                 <i data-lucide="calendar-days" class="w-5 h-5"></i><span class="collapsible" data-i18n="nav_history">History &amp; averages</span>
             </a>
+            <a class="nav-link" href="#/exercise" data-route="exercise" title="Exercise & gym" data-i18n-title="nav_exercise">
+                <i data-lucide="dumbbell" class="w-5 h-5"></i><span class="collapsible" data-i18n="nav_exercise">Exercise & gym</span>
+            </a>
+            <a class="nav-link" href="#/diet" data-route="diet" title="Diet & meals" data-i18n-title="nav_diet">
+                <i data-lucide="utensils" class="w-5 h-5"></i><span class="collapsible" data-i18n="nav_diet">Diet & meals</span>
+            </a>
+            <a class="nav-link" href="#/habits" data-route="habits" title="Habit analytics" data-i18n-title="nav_habits">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i><span class="collapsible" data-i18n="nav_habits">Habit analytics</span>
+            </a>
+            <a class="nav-link" href="#/activity" data-route="activity" title="Activity history" data-i18n-title="nav_activity">
+                <i data-lucide="clipboard-list" class="w-5 h-5"></i><span class="collapsible" data-i18n="nav_activity">Activity history</span>
+            </a>
         </nav>
 
         <div class="sidebar-foot">
@@ -577,6 +592,54 @@
             <div class="page">
 
                 <!-- ============ 1. Overview ============ -->
+                <section id="view-exercise" class="view" data-view="exercise">
+                    <form id="exForm" class="space-y-4" novalidate>
+                        <input type="date" id="exDate" class="field" aria-label="Date">
+                        <label for="gymToggle" class="switch-row"><span class="text-sm font-semibold text-slate-200">Did you go to the gym today?</span><input type="checkbox" id="gymToggle" class="switch"></label>
+                        <div class="card p-4 space-y-3">
+                            <div class="text-sm font-semibold text-slate-200">Running stopwatch</div>
+                            <div id="swDisplay" class="text-5xl font-extrabold tabular-nums text-center text-sky-300">00:00</div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" id="swStart" class="btn-primary">Start</button>
+                                <button type="button" id="swPause" class="btn-secondary">Pause</button>
+                                <button type="button" id="swReset" class="btn-secondary">Reset</button>
+                            </div>
+                            <button type="button" id="swLog" class="btn-secondary">Log to Session</button>
+                        </div>
+                        <div><label class="label" for="treadMin">Treadmill duration (minutes)</label><input type="number" id="treadMin" min="0" max="600" inputmode="numeric" class="field field-num"></div>
+                        <div><span class="label">Targeted body parts</span><div id="partTags" class="flex flex-wrap gap-2"></div></div>
+                        <div><label class="label" for="otherEx">Other exercises / routine details</label><textarea id="otherEx" rows="3" class="field" placeholder="3x10 Bench Press, Cable Flyes"></textarea></div>
+                        <button type="submit" class="btn-primary">Save workout</button>
+                    </form>
+                </section>
+
+                <section id="view-diet" class="view" data-view="diet">
+                    <form id="dietForm" class="space-y-4" novalidate>
+                        <input type="date" id="dietDate" class="field" aria-label="Date">
+                        <div><span id="habitPill"></span></div>
+                        <label for="mBreakfast" class="switch-row"><span class="flex items-center gap-2 text-sm font-semibold text-slate-200"><i data-lucide="coffee" class="w-4 h-4 text-sky-400"></i>Breakfast</span><input type="checkbox" id="mBreakfast" class="switch"></label>
+                        <label for="mLunch" class="switch-row"><span class="flex items-center gap-2 text-sm font-semibold text-slate-200"><i data-lucide="utensils" class="w-4 h-4 text-sky-400"></i>Lunch</span><input type="checkbox" id="mLunch" class="switch"></label>
+                        <label for="mDinner" class="switch-row"><span class="flex items-center gap-2 text-sm font-semibold text-slate-200"><i data-lucide="soup" class="w-4 h-4 text-sky-400"></i>Dinner</span><input type="checkbox" id="mDinner" class="switch"></label>
+                        <label for="mSnacks" class="switch-row"><span class="flex items-center gap-2 text-sm font-semibold text-slate-200"><i data-lucide="apple" class="w-4 h-4 text-sky-400"></i>Snacks</span><input type="checkbox" id="mSnacks" class="switch"></label>
+                        <div><label class="label" for="dietNotes">Meal notes</label><textarea id="dietNotes" rows="3" class="field" placeholder="Meals eaten, calories, restrictions"></textarea></div>
+                        <button type="submit" class="btn-primary">Save meals</button>
+                    </form>
+                </section>
+
+                <section id="view-habits" class="view" data-view="habits">
+                    <div id="habitInsight" class="card p-4 text-sm font-medium text-slate-200 mb-4"></div>
+                    <div id="habitStats" class="space-y-3 mb-4"></div>
+                    <div class="card p-4"><div class="text-sm font-semibold text-slate-200 mb-3">Weekly gym, cardio and meal habits</div><div style="position:relative;height:260px"><canvas id="habitChart"></canvas></div></div>
+                </section>
+
+                <section id="view-activity" class="view" data-view="activity">
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <span id="actCount" class="text-sm text-slate-300 font-medium"></span>
+                        <button id="actCsvBtn" type="button" class="btn-secondary"><i data-lucide="download" class="w-4 h-4 text-sky-400"></i><span data-i18n="export_csv">Export CSV</span></button>
+                    </div>
+                    <div class="card" style="overflow:hidden"><div class="table-wrap custom-scrollbar" style="overflow-x:auto"><table class="text-slate-300"><thead><tr><th>Date</th><th>Gym</th><th>Min</th><th>Body parts</th><th>Meals</th><th></th></tr></thead><tbody id="actBody"></tbody></table></div></div>
+                </section>
+
                 <section id="view-overview" class="view" data-view="overview">
                     <div id="overviewEmpty" class="card hidden" style="padding:2rem 1.25rem;text-align:center">
                         <div class="icon-chip bg-sky-500/10 text-sky-400" style="width:52px;height:52px;margin:0 auto .75rem"><i data-lucide="heart" class="w-6 h-6"></i></div>
@@ -910,7 +973,7 @@
             cat_stage2: 'Stage 2', cat_stage2_d: 'High Blood Pressure Stage 2', cat_crisis: 'Crisis', cat_crisis_d: 'Consult doctor immediately',
             goal_title: 'Doctor’s goal', goal_text: 'Stay at or below {s}/{d} mmHg · pulse at or below {p} BPM', goal_edit: 'Edit', goal_save: 'Save goal', goal_cancel: 'Cancel',
             goal_enter: 'Enter a reading to compare it with your goal.', goal_above: '{n} above goal', goal_within: 'Within goal',
-            goal_consult: 'Above your doctor’s limit — re-consult your doctor as advised.', goal_invalid: 'Enter valid goal values (systolic must be higher than diastolic).', goal_saved: 'Goal saved', theme_custom: 'Med In Ethiopia'
+            goal_consult: 'Above your doctor’s limit — re-consult your doctor as advised.', goal_invalid: 'Enter valid goal values (systolic must be higher than diastolic).', goal_saved: 'Goal saved', theme_custom: 'Med In Ethiopia', nav_exercise: 'Exercise & gym', nav_diet: 'Diet & meals', nav_habits: 'Habit analytics', nav_activity: 'Activity history'
         },
         am: {
             app_tagline: 'የደም ግፊት መቆጣጠሪያ', nav_overview: 'አጠቃላይ እይታ', nav_log: 'የደም ግፊት መዝግብ', nav_trends: 'የግፊት አዝማሚያ', nav_history: 'ታሪክ እና አማካዮች',
@@ -1043,6 +1106,8 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
           updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
           UNIQUE(user_id, log_date)
         )`);
+        await queryTurso(`CREATE TABLE IF NOT EXISTS workout_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, log_date TEXT NOT NULL, went_to_gym INTEGER DEFAULT 0, treadmill_minutes INTEGER DEFAULT 0, targeted_body_parts TEXT, other_exercises TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
+        await queryTurso(`CREATE TABLE IF NOT EXISTS diet_logs (log_date TEXT PRIMARY KEY, ate_breakfast INTEGER DEFAULT 0, ate_lunch INTEGER DEFAULT 0, ate_dinner INTEGER DEFAULT 0, had_snacks INTEGER DEFAULT 0, diet_notes TEXT, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
         await queryTurso(`CREATE TABLE IF NOT EXISTS bp_goals (
           user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
           goal_sys INTEGER NOT NULL DEFAULT 135,
@@ -1133,6 +1198,7 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
                     safeSet(goalKey(), JSON.stringify(goal));
                 }
             } catch (e) { console.error('Goal load error:', e); }
+            try { habitOwner = activeUser.user_id; await loadHabitsRemote(); } catch (e) { console.error('Habit load error:', e); }
             saveUserCache();
             updateConnectionStatus(true, 'status_live');
             render();
@@ -1194,7 +1260,11 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
         overview: 'nav_overview',
         log: 'nav_log',
         trends: 'nav_trends',
-        history: 'nav_history'
+        history: 'nav_history',
+        exercise: 'nav_exercise',
+        diet: 'nav_diet',
+        habits: 'nav_habits',
+        activity: 'nav_activity'
     };
 
     function currentRoute() {
@@ -1224,6 +1294,10 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
 
         if (route === 'trends') renderCharts();   // canvases must be visible before Chart.js measures them
         if (route === 'log') prepareLogView();
+        if (route === 'exercise' && !$('exDate').value) fillExercise(todayStr());
+        if (route === 'diet' && !$('dietDate').value) fillDiet(todayStr());
+        if (route === 'habits') renderHabits();
+        if (route === 'activity') renderActivity();
     }
 
     // ============================================================
@@ -1416,6 +1490,192 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
     $('goalSaveBtn').addEventListener('click', saveGoal);
     ['systolic', 'diastolic', 'pulse'].forEach(id => $(id).addEventListener('input', updateGoalLive));
 
+    // ---------- Habit tracker (workouts + diet) ----------
+    const PARTS = ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core', 'Cardio'];
+    let workouts = [], diets = [], habitOwner = null, selParts = new Set(), habitChart = null;
+    const wKey = () => activeUser ? `vitals_workout_user_${activeUser.user_id}` : null;
+    const dKey = () => activeUser ? `vitals_diet_user_${activeUser.user_id}` : null;
+    const escH = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const normW = (r) => ({ id: r.id ?? null, log_date: r.log_date, went_to_gym: +r.went_to_gym || 0, treadmill_minutes: +r.treadmill_minutes || 0, targeted_body_parts: r.targeted_body_parts || '', other_exercises: r.other_exercises || '' });
+    const normD = (r) => ({ log_date: r.log_date, ate_breakfast: +r.ate_breakfast || 0, ate_lunch: +r.ate_lunch || 0, ate_dinner: +r.ate_dinner || 0, had_snacks: +r.had_snacks || 0, diet_notes: r.diet_notes || '' });
+    function loadHabitCache() {
+        const id = activeUser ? activeUser.user_id : null;
+        if (habitOwner === id) return;
+        habitOwner = id; workouts = []; diets = [];
+        try { workouts = JSON.parse(safeGet(wKey()) || '[]'); diets = JSON.parse(safeGet(dKey()) || '[]'); } catch (e) {}
+    }
+    function saveHabitCache() { if (wKey()) { safeSet(wKey(), JSON.stringify(workouts)); safeSet(dKey(), JSON.stringify(diets)); } }
+    async function loadHabitsRemote() {
+        const w = await queryTurso('SELECT id, log_date, went_to_gym, treadmill_minutes, targeted_body_parts, other_exercises FROM workout_logs ORDER BY log_date DESC, id DESC');
+        const d = await queryTurso('SELECT log_date, ate_breakfast, ate_lunch, ate_dinner, had_snacks, diet_notes FROM diet_logs ORDER BY log_date DESC');
+        if (w) { const seen = new Set(); workouts = w.map(normW).filter(x => !seen.has(x.log_date) && seen.add(x.log_date)); }
+        if (d) diets = d.map(normD);
+        saveHabitCache();
+    }
+    async function habitDb(sql, args) {
+        if (!tursoToken || !activeUser) return null;
+        try { return (await queryTurso(sql, args)) || []; } catch (err) { showToast(T('toast_save_db_fail', { e: err.message }), 'error'); return null; }
+    }
+
+    // Stopwatch
+    let swElapsed = 0, swStartAt = 0, swTimer = null;
+    const swMs = () => swElapsed + (swTimer ? Date.now() - swStartAt : 0);
+    function swRender() { const t = Math.floor(swMs() / 1000); $('swDisplay').textContent = `${pad(Math.floor(t / 60))}:${pad(t % 60)}`; }
+    $('swStart').addEventListener('click', () => { if (!swTimer) { swStartAt = Date.now(); swTimer = setInterval(swRender, 250); } });
+    $('swPause').addEventListener('click', () => { if (swTimer) { swElapsed += Date.now() - swStartAt; clearInterval(swTimer); swTimer = null; swRender(); } });
+    $('swReset').addEventListener('click', () => { clearInterval(swTimer); swTimer = null; swElapsed = 0; swRender(); });
+    $('swLog').addEventListener('click', () => {
+        const m = Math.round(swMs() / 60000);
+        $('treadMin').value = m; showToast(`${m} min added to treadmill duration`);
+    });
+
+    // Exercise form
+    function renderParts() { $('partTags').innerHTML = PARTS.map(p => `<button type="button" class="tag" data-part="${p}" aria-pressed="${selParts.has(p)}">${p}</button>`).join(''); }
+    $('partTags').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-part]'); if (!b) return;
+        selParts.has(b.dataset.part) ? selParts.delete(b.dataset.part) : selParts.add(b.dataset.part);
+        renderParts();
+    });
+    function fillExercise(date) {
+        loadHabitCache();
+        const w = workouts.find(x => x.log_date === date);
+        $('exDate').value = date;
+        $('gymToggle').checked = !!(w && w.went_to_gym);
+        $('treadMin').value = w && w.treadmill_minutes ? w.treadmill_minutes : '';
+        selParts = new Set(w && w.targeted_body_parts ? w.targeted_body_parts.split(',').map(x => x.trim()).filter(Boolean) : []);
+        $('otherEx').value = w ? w.other_exercises : '';
+        renderParts();
+    }
+    $('exDate').addEventListener('change', () => fillExercise($('exDate').value || todayStr()));
+    $('exForm').addEventListener('submit', async (e) => {
+        e.preventDefault(); loadHabitCache();
+        const date = $('exDate').value || todayStr();
+        const old = workouts.find(x => x.log_date === date);
+        const w = normW({ id: old ? old.id : null, log_date: date, went_to_gym: $('gymToggle').checked ? 1 : 0, treadmill_minutes: parseInt($('treadMin').value) || 0, targeted_body_parts: [...selParts].join(', '), other_exercises: $('otherEx').value.trim() });
+        workouts = workouts.filter(x => x.log_date !== date); workouts.push(w); saveHabitCache();
+        showToast('Workout saved');
+        const a = [w.went_to_gym, w.treadmill_minutes, w.targeted_body_parts || null, w.other_exercises || null];
+        if (w.id) await habitDb('UPDATE workout_logs SET log_date = ?, went_to_gym = ?, treadmill_minutes = ?, targeted_body_parts = ?, other_exercises = ? WHERE id = ?', [date, ...a, w.id]);
+        else if (await habitDb('INSERT INTO workout_logs (log_date, went_to_gym, treadmill_minutes, targeted_body_parts, other_exercises) VALUES (?, ?, ?, ?, ?)', [date, ...a])) { try { await loadHabitsRemote(); } catch (err) {} }
+    });
+
+    // Diet form
+    function dietPill() {
+        const n = ['mBreakfast', 'mLunch', 'mDinner'].filter(id => $(id).checked).length, ok = n === 3;
+        $('habitPill').className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${ok ? 'text-emerald-400 border-emerald-500/40' : 'text-sky-300 border-sky-500/25 bg-sky-500/10'}`;
+        $('habitPill').textContent = ok ? '3/3 main meals logged · healthy habit met' : `${n}/3 main meals logged`;
+    }
+    ['mBreakfast', 'mLunch', 'mDinner', 'mSnacks'].forEach(id => $(id).addEventListener('change', dietPill));
+    function fillDiet(date) {
+        loadHabitCache();
+        const d = diets.find(x => x.log_date === date);
+        $('dietDate').value = date;
+        $('mBreakfast').checked = !!(d && d.ate_breakfast); $('mLunch').checked = !!(d && d.ate_lunch);
+        $('mDinner').checked = !!(d && d.ate_dinner); $('mSnacks').checked = !!(d && d.had_snacks);
+        $('dietNotes').value = d ? d.diet_notes : '';
+        dietPill();
+    }
+    $('dietDate').addEventListener('change', () => fillDiet($('dietDate').value || todayStr()));
+    $('dietForm').addEventListener('submit', async (e) => {
+        e.preventDefault(); loadHabitCache();
+        const date = $('dietDate').value || todayStr();
+        const d = normD({ log_date: date, ate_breakfast: $('mBreakfast').checked ? 1 : 0, ate_lunch: $('mLunch').checked ? 1 : 0, ate_dinner: $('mDinner').checked ? 1 : 0, had_snacks: $('mSnacks').checked ? 1 : 0, diet_notes: $('dietNotes').value.trim() });
+        diets = diets.filter(x => x.log_date !== date); diets.push(d); saveHabitCache();
+        showToast('Meals saved');
+        await habitDb(`INSERT INTO diet_logs (log_date, ate_breakfast, ate_lunch, ate_dinner, had_snacks, diet_notes) VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(log_date) DO UPDATE SET ate_breakfast = excluded.ate_breakfast, ate_lunch = excluded.ate_lunch, ate_dinner = excluded.ate_dinner, had_snacks = excluded.had_snacks, diet_notes = excluded.diet_notes, updated_at = CURRENT_TIMESTAMP`,
+            [date, d.ate_breakfast, d.ate_lunch, d.ate_dinner, d.had_snacks, d.diet_notes || null]);
+    });
+
+    // Analytics
+    function dayList(n, off = 0) {
+        const out = [];
+        for (let i = n - 1 + off; i >= off; i--) { const d = new Date(); d.setDate(d.getDate() - i); out.push(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`); }
+        return out;
+    }
+    function habitStats(dates) {
+        const wm = new Map(workouts.map(w => [w.log_date, w])), dm = new Map(diets.map(d => [d.log_date, d]));
+        let gym = 0, cardio = 0, dietDays = 0;
+        dates.forEach(k => { const w = wm.get(k), d = dm.get(k); if (w) { gym += w.went_to_gym ? 1 : 0; cardio += w.treadmill_minutes; } if (d && d.ate_breakfast && d.ate_lunch && d.ate_dinner) dietDays++; });
+        return { gym, cardio, dietDays, n: dates.length };
+    }
+    function renderHabits() {
+        loadHabitCache();
+        const s7 = habitStats(dayList(7)), s30 = habitStats(dayList(30));
+        const card = (title, s) => `<div class="card p-4"><div class="text-sm font-semibold text-slate-200 mb-3">${title}</div><div class="grid grid-cols-3 gap-2">
+            <div class="mini"><div class="text-xs text-slate-400">Gym</div><div class="font-bold text-white tabular-nums">${s.gym}/${s.n}</div></div>
+            <div class="mini"><div class="text-xs text-slate-400">Cardio</div><div class="font-bold text-white tabular-nums">${s.cardio} min</div></div>
+            <div class="mini"><div class="text-xs text-slate-400">Diet</div><div class="font-bold text-white tabular-nums">${Math.round(s.dietDays / s.n * 100)}%</div></div></div></div>`;
+        $('habitStats').innerHTML = card(`Last 7 days · gym ${s7.gym}/7`, s7) + card('Last 30 days', s30);
+        $('habitInsight').textContent = s7.gym >= 3 ? `Great consistency! You hit ${s7.gym} gym sessions and logged ${s7.cardio} treadmill minutes this week.`
+            : (s7.gym + s7.cardio + s7.dietDays === 0 ? 'No activity logged in the last 7 days. Log a workout or meals to start building momentum.'
+            : `Keep going! This week: ${s7.gym} gym session(s), ${s7.cardio} treadmill minutes and ${s7.dietDays} full-meal day(s).`);
+        const wk = [], labels = [];
+        for (let i = 7; i >= 0; i--) { const ds = dayList(7, i * 7); wk.push(habitStats(ds)); labels.push(fmtShort(ds[0])); }
+        const txt = getComputedStyle(document.body).color, grid = getComputedStyle(document.documentElement).getPropertyValue('--line').trim() || '#334155';
+        if (habitChart) habitChart.destroy();
+        habitChart = new Chart($('habitChart').getContext('2d'), {
+            type: 'bar',
+            data: { labels, datasets: [
+                { type: 'bar', label: 'Gym days', data: wk.map(x => x.gym), backgroundColor: '#38bdf8aa', yAxisID: 'y', order: 2 },
+                { type: 'line', label: 'Full-meal days', data: wk.map(x => x.dietDays), borderColor: '#34d399', backgroundColor: '#34d399', tension: .3, yAxisID: 'y', order: 1 },
+                { type: 'line', label: 'Treadmill min', data: wk.map(x => x.cardio), borderColor: '#fb923c', backgroundColor: '#fb923c', tension: .3, yAxisID: 'y1', order: 1 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: txt } } }, scales: {
+                x: { ticks: { color: txt }, grid: { display: false } },
+                y: { min: 0, max: 7, ticks: { color: txt, stepSize: 1 }, grid: { color: grid }, title: { display: true, text: 'Days / week', color: txt } },
+                y1: { position: 'right', min: 0, ticks: { color: txt }, grid: { drawOnChartArea: false }, title: { display: true, text: 'Minutes', color: txt } } } }
+        });
+    }
+
+    // Activity history
+    const habitDates = () => [...new Set([...workouts.map(w => w.log_date), ...diets.map(d => d.log_date)])].sort().reverse();
+    function renderActivity() {
+        loadHabitCache();
+        const dates = habitDates(), dash = '<span class="text-slate-500">—</span>';
+        $('actCount').textContent = `${dates.length} day(s) recorded`;
+        $('actBody').innerHTML = dates.map(k => {
+            const w = workouts.find(x => x.log_date === k), d = diets.find(x => x.log_date === k);
+            const meals = d ? [['ate_breakfast', 'Breakfast'], ['ate_lunch', 'Lunch'], ['ate_dinner', 'Dinner'], ['had_snacks', 'Snacks']].filter(m => d[m[0]]).map(m => m[1]).join(', ') : '';
+            return `<tr><td>${fmtShort(k)}</td><td>${w ? (w.went_to_gym ? 'Yes' : 'No') : dash}</td><td>${w && w.treadmill_minutes ? w.treadmill_minutes : dash}</td>
+                <td>${escH(w && w.targeted_body_parts) || dash}${w && w.other_exercises ? `<div class="text-xs text-slate-400">${escH(w.other_exercises)}</div>` : ''}</td>
+                <td>${escH(meals) || dash}${d && d.diet_notes ? `<div class="text-xs text-slate-400">${escH(d.diet_notes)}</div>` : ''}</td>
+                <td style="text-align:right;white-space:nowrap"><button type="button" class="icon-btn" data-hedit="w:${k}" aria-label="Edit workout"><i data-lucide="dumbbell" class="w-4 h-4"></i></button><button type="button" class="icon-btn" data-hedit="d:${k}" aria-label="Edit meals"><i data-lucide="utensils" class="w-4 h-4"></i></button><button type="button" class="icon-btn" data-hdel="${k}" aria-label="Delete"><i data-lucide="trash-2" class="w-4 h-4 text-slate-400"></i></button></td></tr>`;
+        }).join('') || `<tr><td colspan="6" class="text-slate-400">No workouts or meals logged yet.</td></tr>`;
+        refreshIcons();
+    }
+    async function deleteHabitDay(date) {
+        workouts = workouts.filter(x => x.log_date !== date); diets = diets.filter(x => x.log_date !== date); saveHabitCache();
+        renderActivity(); showToast(T('toast_deleted'));
+        await habitDb('DELETE FROM workout_logs WHERE log_date = ?', [date]);
+        await habitDb('DELETE FROM diet_logs WHERE log_date = ?', [date]);
+    }
+    $('actCsvBtn').addEventListener('click', () => {
+        const dates = habitDates();
+        if (!dates.length) { showToast('Nothing to export.', 'error'); return; }
+        const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = [['Date', 'Went to gym', 'Treadmill minutes', 'Body parts', 'Other exercises', 'Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Diet notes'].map(q).join(',')];
+        dates.forEach(k => { const w = workouts.find(x => x.log_date === k) || {}, d = diets.find(x => x.log_date === k) || {};
+            rows.push([k, w.went_to_gym ? 'Yes' : 'No', w.treadmill_minutes || 0, w.targeted_body_parts, w.other_exercises, d.ate_breakfast ? 'Yes' : 'No', d.ate_lunch ? 'Yes' : 'No', d.ate_dinner ? 'Yes' : 'No', d.had_snacks ? 'Yes' : 'No', d.diet_notes].map(q).join(',')); });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+        a.download = `activity_history_${todayStr()}.csv`; document.body.appendChild(a); a.click(); a.remove();
+    });
+    document.addEventListener('click', (e) => {
+        const ed = e.target.closest('[data-hedit]');
+        if (ed) { const [kind, date] = ed.dataset.hedit.split(':'); if (kind === 'w') { fillExercise(date); navigate('exercise'); } else { fillDiet(date); navigate('diet'); } return; }
+        const hd = e.target.closest('[data-hdel]');
+        if (hd && confirm(T('confirm_delete', { d: hd.dataset.hdel }))) { deleteHabitDay(hd.dataset.hdel); return; }
+        const be = e.target.closest('[data-bpedit]');   // edit a blood pressure entry from History
+        if (be) {
+            const r = logs.find(x => x.log_date === be.dataset.bpedit); if (!r) return;
+            const p = (r.morning_sys && r.morning_dia) ? 'morning' : 'evening';
+            dateTouched = true; periodTouched = true; setPeriod(p); navigate('log');
+            $('logDate').value = r.log_date; $('systolic').value = r[p + '_sys'] || ''; $('diastolic').value = r[p + '_dia'] || '';
+            $('pulse').value = r[p + '_pulse'] || ''; $('notes').value = r.notes || ''; $('takingBetaBlocker').checked = Number(r.taking_beta_blocker) === 1;
+            updateGoalLive();
+        }
+    });
+
     // ---------- Delete Row ----------
     async function deleteRow(date) {
         logs = logs.filter(l => l.log_date !== date);
@@ -1593,7 +1853,7 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
                 ${notes ? `<p class="mt-3 text-sm text-slate-300">${notes}</p>` : ''}
                 <div class="mt-3 flex items-center justify-between gap-2">
                     <div>${medsBadge}</div>
-                    <button type="button" class="btn-danger" data-del="${d}" aria-label="${T('aria_delete', { d })}"><i data-lucide="trash-2" class="w-4 h-4"></i>${T('del')}</button>
+                    <span class="inline-flex gap-2"><button type="button" class="btn-secondary" style="width:auto" data-bpedit="${d}"><i data-lucide="pencil" class="w-4 h-4"></i>Edit</button><button type="button" class="btn-danger" data-del="${d}" aria-label="${T('aria_delete', { d })}"><i data-lucide="trash-2" class="w-4 h-4"></i>${T('del')}</button></span>
                 </div>`;
             cards.appendChild(card);
 
@@ -1607,7 +1867,7 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
                 <td>${aP ? `<span class="inline-flex items-center gap-1 font-bold text-rose-300"><i data-lucide="heart" class="w-3 h-3"></i>${aP}<span class="text-[11px] font-medium text-slate-400">BPM</span></span>` : dash}</td>
                 <td><span class="badge ${cat.color}" style="font-size:11px;padding:.15rem .55rem">${cat.label}</span></td>
                 <td>${meds ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/25"><i data-lucide="pill" class="w-3 h-3"></i>${T('yes')}</span>` : dash}</td>
-                <td style="text-align:right"><button type="button" class="icon-btn" style="margin-left:auto" data-del="${d}" aria-label="${T('aria_delete', { d })}"><i data-lucide="trash-2" class="w-4 h-4 text-slate-400"></i></button></td>`;
+                <td style="text-align:right"><span class="inline-flex gap-1 justify-end"><button type="button" class="icon-btn" data-bpedit="${d}" aria-label="Edit"><i data-lucide="pencil" class="w-4 h-4 text-slate-400"></i></button><button type="button" class="icon-btn" data-del="${d}" aria-label="${T('aria_delete', { d })}"><i data-lucide="trash-2" class="w-4 h-4 text-slate-400"></i></button></span></td>`;
             tbody.appendChild(tr);
         });
     }
@@ -1770,7 +2030,8 @@ let tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3O
         $('metaTheme').setAttribute('content', t === 'dark' ? '#0f172a' : (themePref === 'custom' ? '#fffbea' : '#f1f5f9'));
         $('themeBtn').setAttribute('aria-label', t === 'dark' ? T('aria_theme_to_light') : T('aria_theme_to_dark'));
         $('themeSelect').value = themePref === 'system' ? t : themePref;
-        if (currentRoute() === 'trends' && logs.length) renderCharts();   // charts use canvas colours, so redraw
+        if (currentRoute() === 'trends' && logs.length) renderCharts();
+        if (currentRoute() === 'habits') renderHabits();   // charts use canvas colours, so redraw
     }
     function setThemePref(p) { themePref = p; safeSet(THEME_KEY, p); applyTheme(); }
 
