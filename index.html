@@ -260,6 +260,7 @@
                                     <th class="py-3 px-3">Morning</th>
                                     <th class="py-3 px-3">Evening</th>
                                     <th class="py-3 px-3">Daily Average</th>
+                                    <th class="py-3 px-3">Heart Rate</th>
                                     <th class="py-3 px-3">Status</th>
                                     <th class="py-3 px-3">Meds</th>
                                     <th class="py-3 px-3 text-right">Action</th>
@@ -569,6 +570,10 @@
             document.getElementById('latestCategoryDesc').textContent = `${category.desc} (${latest.log_date})`;
         }
 
+        function pulseLine(pulse) {
+            return pulse ? `<div class="text-[10px] text-rose-300/80 mt-0.5">${pulse} bpm</div>` : '';
+        }
+
         function renderTable() {
             const tbody = document.getElementById('logsTableBody');
             tbody.innerHTML = '';
@@ -589,9 +594,10 @@
                 tr.className = 'hover:bg-slate-800/60 transition-colors';
                 tr.innerHTML = `
                     <td class="py-3 px-3 font-semibold text-white">${r.log_date}</td>
-                    <td class="py-3 px-3 text-slate-300">${r.morning_sys && r.morning_dia ? `${r.morning_sys}/${r.morning_dia}` : '<span class="text-slate-500">—</span>'}</td>
-                    <td class="py-3 px-3 text-slate-300">${r.evening_sys && r.evening_dia ? `${r.evening_sys}/${r.evening_dia}` : '<span class="text-slate-500">—</span>'}</td>
+                    <td class="py-3 px-3 text-slate-300">${r.morning_sys && r.morning_dia ? `${r.morning_sys}/${r.morning_dia}` : '<span class="text-slate-500">—</span>'}${pulseLine(r.morning_pulse)}</td>
+                    <td class="py-3 px-3 text-slate-300">${r.evening_sys && r.evening_dia ? `${r.evening_sys}/${r.evening_dia}` : '<span class="text-slate-500">—</span>'}${pulseLine(r.evening_pulse)}</td>
                     <td class="py-3 px-3 font-bold text-sky-400">${avgSys && avgDia ? `${avgSys}/${avgDia}` : '<span class="text-amber-400 text-[11px]">1 reading</span>'}</td>
+                    <td class="py-3 px-3">${avgPulse ? `<span class="inline-flex items-center space-x-1 font-bold text-rose-400"><i data-lucide="heart" class="w-3 h-3"></i><span>${avgPulse}</span><span class="text-[10px] font-medium text-slate-400">BPM</span></span>` : '<span class="text-slate-500">—</span>'}</td>
                     <td class="py-3 px-3">
                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${category.color}">
                             ${category.label}
