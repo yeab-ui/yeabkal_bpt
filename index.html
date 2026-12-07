@@ -2,19 +2,23 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=6ddb8841-abe5-4550-b482-e001f8acc640
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- viewport-fit=cover lets the app draw under the iPhone notch / home indicator; safe-area insets keep content clear of them -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a" id="metaTheme">
+    <meta name="color-scheme" content="dark light">
+    <script>(function(){try{var p=localStorage.getItem("bp_theme")||"auto";var d=window.matchMedia("(prefers-color-scheme: dark)").matches;var t=p==="auto"?(d?"dark":"light"):(p==="light"?"light":"dark");document.documentElement.setAttribute("data-theme",t);document.documentElement.classList.toggle("dark",t==="dark");var m=document.getElementById("metaTheme");if(m)m.setAttribute("content",t==="dark"?"#0f172a":"#f1f5f9");}catch(e){}})();</script>
+    <meta name="format-detection" content="telephone=no">
     <title>Yeabkal-BPT - Blood Pressure Monitor</title>
 
     <!-- iOS Web App Capable -->
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Yeabkal-BPT">
 
     <!-- Home Screen Icon (Recommended: 180x180 px PNG) -->
-    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2966/2966327.png">
+    <link rel="apple-touch-icon" href="https://img.icons8.com/?size=100&id=3iZlKM0ad7Se&format=png&color=000000">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -40,733 +44,1550 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;600;700;800&display=swap" rel="stylesheet">
+
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        .glass-panel {
-            background: rgba(30, 41, 59, 0.85);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(51, 65, 85, 0.6);
+        /* ---------- Theme tokens: dark is the default, light overrides below ---------- */
+        :root {
+            color-scheme: dark;
+            --sat: env(safe-area-inset-top, 0px);
+            --sab: env(safe-area-inset-bottom, 0px);
+            --sidebar-w: 264px;
+            --sidebar-w-collapsed: 76px;
+
+            --bg: #0f172a;
+            --surface: #182033;
+            --surface-2: #111a2b;
+            --line: #27344d;
+            --line-soft: #1e293b;
+            --border-strong: #334155;
+            --hover: #1e293b;
+            --hover-2: #283548;
+            --input-bg: #0f172a;
+            --text: #f1f5f9;
+            --text-2: #cbd5e1;
+            --text-3: #94a3b8;
+            --placeholder: #64748b;
+            --switch-off: #475569;
+            --accent: #38bdf8;
+            --accent-press: #0ea5e9;
+            --on-accent: #06121c;
+            --focus-ring: rgba(56, 189, 248, .25);
+            --topbar-bg: rgba(15, 23, 42, .92);
+            --toast-bg: #e2e8f0;
+            --toast-fg: #0f172a;
+            --shadow: rgba(2, 6, 23, .55);
+            --ok-bg: rgba(16, 185, 129, .12); --ok-fg: #6ee7b7; --ok-bd: rgba(16, 185, 129, .3);
+            --warn-bg: rgba(245, 158, 11, .12); --warn-fg: #fcd34d; --warn-bd: rgba(245, 158, 11, .3);
+            --danger-fg: #fda4af; --danger-bd: rgba(244, 63, 94, .35);
+            --done-fg: #6ee7b7;
+
+            --cat-pending: #94a3b8; --cat-normal: #34d399; --cat-elevated: #fde047;
+            --cat-stage1: #fbbf24; --cat-stage2: #fb7185; --cat-crisis: #f87171;
         }
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        html[data-theme="light"] {
+            color-scheme: light;
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --line: #d5deea;
+            --line-soft: #e2e8f0;
+            --border-strong: #94a3b8;
+            --hover: #e8eef6;
+            --hover-2: #dbe5f1;
+            --input-bg: #f8fafc;
+            --text: #0f172a;
+            --text-2: #334155;
+            --text-3: #526077;
+            --placeholder: #7a8aa0;
+            --switch-off: #94a3b8;
+            --accent: #0369a1;
+            --accent-press: #075985;
+            --on-accent: #ffffff;
+            --focus-ring: rgba(3, 105, 161, .22);
+            --topbar-bg: rgba(241, 245, 249, .92);
+            --toast-bg: #0f172a;
+            --toast-fg: #f8fafc;
+            --shadow: rgba(15, 23, 42, .25);
+            --ok-bg: rgba(16, 185, 129, .14); --ok-fg: #047857; --ok-bd: rgba(5, 150, 105, .4);
+            --warn-bg: rgba(245, 158, 11, .16); --warn-fg: #92400e; --warn-bd: rgba(217, 119, 6, .45);
+            --danger-fg: #be123c; --danger-bd: rgba(225, 29, 72, .4);
+            --done-fg: #047857;
+
+            --cat-pending: #64748b; --cat-normal: #059669; --cat-elevated: #a16207;
+            --cat-stage1: #b45309; --cat-stage2: #e11d48; --cat-crisis: #dc2626;
+        }
+
+        /* ---------- App shell: fixed to the screen so iOS never rubber-bands the whole page ---------- */
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); }
+        body {
+            font-family: 'Inter', 'Noto Sans Ethiopic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            color: var(--text);
+            -webkit-text-size-adjust: 100%;
+            overscroll-behavior: none;
+            touch-action: manipulation;
+            -webkit-font-smoothing: antialiased;
+        }
+        #app { position: fixed; inset: 0; display: flex; overflow: hidden; }
+        button, a, #sidebar, #topbar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        button { font-family: inherit; cursor: pointer; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* ---------- Sidebar (drawer on mobile, persistent + collapsible on desktop) ---------- */
+        #sidebar {
+            position: fixed; top: 0; bottom: 0; left: 0; z-index: 50;
+            width: min(84vw, 300px);
+            display: flex; flex-direction: column;
+            background: var(--surface-2);
+            border-right: 1px solid var(--line);
+            padding-top: var(--sat);
+            padding-bottom: var(--sab);
+            transform: translateX(-100%);
+            visibility: hidden;
+            transition: transform .26s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .26s;
+            will-change: transform;
+        }
+        body.drawer-open #sidebar {
+            transform: none; visibility: visible;
+            transition: transform .26s cubic-bezier(.2, .8, .2, 1), visibility 0s;
+        }
+        #scrim {
+            position: fixed; inset: 0; z-index: 40;
+            background: rgba(2, 6, 23, .65);
+            opacity: 0; pointer-events: none;
+            transition: opacity .26s ease;
+        }
+        body.drawer-open #scrim { opacity: 1; pointer-events: auto; }
+        body.drawer-open #scroll { overflow: hidden; } /* lock background scroll while the drawer is open */
+
+        .sidebar-head { display: flex; align-items: center; gap: .75rem; padding: 1rem 1rem .75rem 1.1rem; min-height: 68px; }
+        .brand-mark {
+            width: 40px; height: 40px; flex: none; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--accent); color: var(--on-accent);
+        }
+        .nav { padding: .5rem .75rem; display: flex; flex-direction: column; gap: .35rem; flex: 1; overflow-y: auto; }
+        .nav-link {
+            display: flex; align-items: center; gap: .9rem;
+            min-height: 52px; padding: 0 1rem; border-radius: 14px;
+            color: var(--text-2); font-weight: 600; font-size: 15px; text-decoration: none;
+            transition: background-color .15s ease, color .15s ease;
+        }
+        .nav-link:active { background: var(--hover); }
+        .nav-link svg { flex: none; }
+        .nav-link[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+        .sidebar-foot { padding: .75rem; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: .6rem; }
+
+        .icon-btn {
+            width: 44px; height: 44px; flex: none; border-radius: 12px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: transparent; border: 0; color: var(--text);
+        }
+        .icon-btn:active { background: var(--hover); }
+        #collapseBtn { display: none; }
+        #collapseBtn svg { transition: transform .22s ease; }
+
+        /* Theme toggle icon: show the icon for the mode you would switch to */
+        .ico-moon { display: none; }
+        html[data-theme="light"] .ico-sun { display: none; }
+        html[data-theme="light"] .ico-moon { display: inline-block; }
+
+        .status-badge {
+            display: flex; align-items: center; gap: .5rem;
+            padding: .55rem .8rem; border-radius: 999px; border: 1px solid;
+            font-size: 12px; font-weight: 600;
+        }
+        .status-badge.ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+        .status-badge.warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+        .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+        .dot.ok { background: #10b981; }
+        .dot.warn { background: #f59e0b; animation: pulse 1.8s ease-in-out infinite; }
+        @keyframes pulse { 50% { opacity: .35; } }
+
+        .db-btn {
+            display: flex; align-items: center; justify-content: center; gap: .5rem;
+            min-height: 48px; border-radius: 14px; width: 100%;
+            background: var(--hover); color: var(--text); border: 1px solid var(--border-strong);
+            font-size: 14px; font-weight: 600;
+        }
+        .db-btn:active { background: var(--hover-2); }
+
+        /* ---------- Content column ---------- */
+        #content { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; }
+        #topbar {
+            position: relative;
+            flex: none; display: flex; align-items: center; gap: .25rem;
+            padding: calc(var(--sat) + .4rem) .5rem .4rem .5rem;
+            min-height: calc(56px + var(--sat));
+            background: var(--topbar-bg);
+            border-bottom: 1px solid var(--line-soft);
+            z-index: 20;
+        }
+        #topbar h1 { font-size: 18px; font-weight: 700; margin: 0 0 0 .25rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* iOS keeps the status bar text white (black-translucent), so in light mode keep a dark strip behind the clock */
+        html[data-theme="light"] #topbar::before,
+        html[data-theme="light"] #sidebar::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: var(--sat); background: #0f172a; z-index: 1;
+        }
+        #scroll {
+            flex: 1; min-height: 0;
+            overflow-y: auto; overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            scroll-padding-bottom: 160px;
+        }
+        .page {
+            width: 100%; max-width: 1100px; margin: 0 auto;
+            padding: 1rem 1rem calc(6.5rem + var(--sab));
+        }
+        body[data-route="log"] .page { padding-bottom: 0; }
+
+        /* ---------- Views ---------- */
+        .view { display: none; }
+        .view.active { display: block; animation: viewIn .18s ease-out; }
+        @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+        /* ---------- Shared components ---------- */
+        .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+        .section-title { font-size: 14px; font-weight: 600; color: var(--text-2); margin: 0 0 .6rem .15rem; }
+        .badge { display: inline-flex; align-items: center; padding: .25rem .7rem; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .icon-chip { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+        .mini { background: var(--input-bg); border: 1px solid var(--line); border-radius: 12px; padding: .6rem .75rem; min-width: 0; }
+        .hero-num { font-size: clamp(2.5rem, 12vw, 4.5rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+
+        .chip {
+            display: flex; align-items: center; gap: .75rem; width: 100%;
+            min-height: 64px; padding: .6rem .9rem; border-radius: 16px;
+            background: var(--surface); border: 1px solid var(--line); color: inherit; text-align: left;
+        }
+        .chip:active { background: var(--hover); }
+        .chip .chip-icon { width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--input-bg); color: var(--text-3); flex: none; }
+        .chip.done { border-color: rgba(16, 185, 129, .5); }
+        .chip.done .chip-icon { background: rgba(16, 185, 129, .15); color: var(--done-fg); }
+
+        .btn-primary {
+            width: 100%; min-height: 56px; border: 0; border-radius: 16px;
+            background: var(--accent); color: var(--on-accent);
+            font-size: 16px; font-weight: 700;
+            display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
+            transition: transform .1s ease, background-color .15s ease;
+        }
+        .btn-primary:active { transform: scale(.98); background: var(--accent-press); }
+        .btn-secondary {
+            min-height: 48px; padding: 0 1rem; border-radius: 14px;
+            background: var(--hover); color: var(--text); border: 1px solid var(--border-strong);
+            font-size: 14px; font-weight: 600;
+            display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+        }
+        .btn-secondary:active { background: var(--hover-2); }
+        .btn-danger {
+            min-height: 44px; padding: 0 .9rem; border-radius: 12px;
+            background: transparent; color: var(--danger-fg); border: 1px solid var(--danger-bd);
+            font-size: 13px; font-weight: 600;
+            display: inline-flex; align-items: center; gap: .4rem;
+        }
+        .btn-danger:active { background: rgba(244, 63, 94, .12); }
+
+        .range-chip {
+            min-height: 44px; padding: 0 1.1rem; border-radius: 999px;
+            background: var(--hover); color: var(--text-2); border: 1px solid var(--border-strong);
+            font-size: 14px; font-weight: 600;
+        }
+        .range-chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+        /* ---------- Form controls (16px+ so iOS never zooms on focus) ---------- */
+        .field {
+            display: block; width: 100%; min-height: 52px; padding: 0 14px;
+            font-family: inherit; font-size: 16px; color: var(--text); text-align: left;
+            background: var(--input-bg); border: 1.5px solid var(--border-strong); border-radius: 14px;
+            -webkit-appearance: none; appearance: none;
+        }
+        .field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus-ring); }
+        .field::placeholder { color: var(--placeholder); }
+        .field-num { font-size: 28px; font-weight: 700; text-align: center; min-height: 68px; padding: 0 6px; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+        .field-num::-webkit-outer-spin-button, .field-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        select.field { padding-right: 40px; background-repeat: no-repeat; background-position: right 14px center; background-size: 16px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+        .lang-btn { min-height: 44px; padding: 0 .65rem; border-radius: 12px; display: inline-flex; align-items: center; gap: .35rem; background: transparent; border: 0; color: var(--text); font-size: 13px; font-weight: 700; }
+        .lang-btn:active { background: var(--hover); }
+        .lang-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 180px; padding: .35rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px var(--shadow); z-index: 30; }
+        .lang-menu[hidden] { display: none; }
+        .lang-opt { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 48px; padding: 0 .9rem; border: 0; border-radius: 10px; background: transparent; color: var(--text); font-size: 15px; font-weight: 600; text-align: left; }
+        .lang-opt:active { background: var(--hover-2); }
+        .lang-opt[aria-checked="true"] { background: var(--hover); }
+        .lang-opt .chk { visibility: hidden; color: var(--accent); }
+        .lang-opt[aria-checked="true"] .chk { visibility: visible; }
+        .label { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: .4rem; }
+
+        .seg { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; padding: .3rem; background: var(--input-bg); border: 1.5px solid var(--border-strong); border-radius: 16px; }
+        .seg-btn { min-height: 48px; border-radius: 12px; border: 0; background: transparent; color: var(--text-2); font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; transition: background-color .15s ease, color .15s ease; }
+        .seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+        .seg.three { grid-template-columns: repeat(3, 1fr); gap: .25rem; padding: .25rem; border-radius: 14px; }
+        .seg.three .seg-btn { min-height: 40px; font-size: 13px; border-radius: 10px; gap: .35rem; }
+
+        .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; padding: .5rem 1rem; background: var(--input-bg); border: 1.5px solid var(--border-strong); border-radius: 14px; cursor: pointer; }
+        .switch { -webkit-appearance: none; appearance: none; flex: none; width: 52px; height: 32px; border-radius: 999px; background: var(--switch-off); position: relative; transition: background-color .18s ease; cursor: pointer; margin: 0; }
+        .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .18s ease; }
+        .switch:checked { background: var(--accent); }
+        .switch:checked::after { transform: translateX(20px); }
+
+        .sticky-actions {
+            position: sticky; bottom: 0; z-index: 5;
+            margin: 1rem -1rem 0; padding: .9rem 1rem calc(.9rem + var(--sab));
+            background: linear-gradient(to top, var(--bg) 72%, transparent);
+        }
+
+        /* ---------- Quick-log button (mobile only, bottom-right thumb zone) ---------- */
+        #fab {
+            position: fixed; right: 1.1rem; bottom: calc(1.1rem + var(--sab)); z-index: 30;
+            height: 56px; padding: 0 1.3rem; border-radius: 999px;
+            display: inline-flex; align-items: center; gap: .55rem;
+            background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 15px; text-decoration: none;
+            box-shadow: 0 8px 24px var(--shadow);
+            transition: transform .15s ease, opacity .15s ease;
+        }
+        #fab:active { transform: scale(.95); }
+        body[data-route="log"] #fab, body.drawer-open #fab { opacity: 0; pointer-events: none; transform: scale(.9); }
+
+        /* ---------- Charts ---------- */
+        .chart-box { position: relative; width: 100%; height: 250px; }
+
+        /* ---------- History ---------- */
+        .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .table-wrap table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .table-wrap th { text-align: left; font-weight: 600; font-size: 12px; color: var(--text-3); padding: .8rem .75rem; background: var(--surface-2); position: sticky; top: 0; white-space: nowrap; border-bottom: 1px solid var(--line); }
+        .table-wrap td { padding: .8rem .75rem; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+
+        /* ---------- Toast ---------- */
+        #toast {
+            position: fixed; left: 50%; bottom: calc(5.5rem + var(--sab)); z-index: 80;
+            max-width: min(92vw, 420px); padding: .85rem 1.1rem; border-radius: 14px;
+            background: var(--toast-bg); color: var(--toast-fg); font-size: 14px; font-weight: 600;
+            box-shadow: 0 10px 30px var(--shadow);
+            transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+            transition: transform .22s ease, opacity .22s ease;
+        }
+        #toast.show { transform: translate(-50%, 0); opacity: 1; }
+        #toast.error { background: #fecdd3; color: #4c0519; }
+
+        /* ---------- Settings sheet ---------- */
+        #settingsModal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(2, 6, 23, .7); }
+        #settingsModal.hidden { display: none; }
+        .sheet { width: 100%; max-width: 28rem; max-height: 92%; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 1.25rem 1.25rem calc(1.25rem + var(--sab)); }
+
+        /* ---------- Light mode: remap the Tailwind colour utilities used in the markup ---------- */
+        html[data-theme="light"] .text-white { color: #0f172a; }
+        html[data-theme="light"] .badge.text-white { color: #fff; }
+        html[data-theme="light"] .text-slate-200 { color: #1e293b; }
+        html[data-theme="light"] .text-slate-300 { color: #334155; }
+        html[data-theme="light"] .text-slate-400 { color: #526077; }
+        html[data-theme="light"] .text-slate-500 { color: #64748b; }
+        html[data-theme="light"] .text-sky-300, html[data-theme="light"] .text-sky-400 { color: #0369a1; }
+        html[data-theme="light"] .text-rose-300, html[data-theme="light"] .text-rose-400,
+        html[data-theme="light"] .text-rose-300\/80 { color: #be123c; }
+        html[data-theme="light"] .text-emerald-300, html[data-theme="light"] .text-emerald-400 { color: #047857; }
+        html[data-theme="light"] .text-amber-300 { color: #b45309; }
+        html[data-theme="light"] .bg-slate-700 { background-color: #e2e8f0; }
+        html[data-theme="light"] .border-slate-700 { border-color: var(--line); }
+        html[data-theme="light"] .card { box-shadow: 0 1px 2px rgba(15, 23, 42, .06); }
+
+        /* ---------- Desktop ---------- */
+        @media (min-width: 1024px) {
+            #sidebar {
+                position: relative; flex: none; width: var(--sidebar-w);
+                transform: none; visibility: visible; will-change: auto;
+                transition: width .22s ease;
+            }
+            #scrim { display: none; }
+            #menuBtn, #closeDrawerBtn, #topDbBtn, #fab { display: none !important; }
+            #collapseBtn { display: inline-flex; }
+            #topbar { padding: .5rem 1.5rem; min-height: 64px; }
+            #topbar h1 { margin-left: 0; }
+            .page { padding: 1.5rem 2rem 2.5rem; }
+            .chart-box { height: 300px; }
+            #toast { bottom: 2rem; }
+            .sheet { border-radius: 24px; }
+            #settingsModal { align-items: center; padding: 1rem; }
+
+            body.sidebar-collapsed #sidebar { width: var(--sidebar-w-collapsed); }
+            body.sidebar-collapsed .collapsible { display: none; }
+            body.sidebar-collapsed .sidebar-head { flex-direction: column; padding: 1rem 0 .5rem; gap: .5rem; }
+            body.sidebar-collapsed .nav-link { justify-content: center; padding: 0; }
+            body.sidebar-collapsed .status-badge { justify-content: center; padding: .7rem 0; }
+            body.sidebar-collapsed #collapseBtn svg { transform: rotate(180deg); }
+        }
+        @media (max-width: 1023.98px) {
+            #closeDrawerBtn { display: inline-flex; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+        }
     </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white">
+<body data-route="overview">
+<div id="app">
 
-    <!-- Header / Navbar -->
-    <header class="bg-slate-800/90 border-b border-slate-700/80 sticky top-0 z-30 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/20">
-                    <i data-lucide="activity" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <h1 class="text-lg font-bold text-white leading-tight">Yeabkal-BPT</h1>
-                    
+    <!-- Drawer backdrop (mobile) -->
+    <div id="scrim" aria-hidden="true"></div>
+
+    <!-- ===================== Sidebar ===================== -->
+    <aside id="sidebar" aria-label="Main navigation" data-i18n-aria="aria_main_nav">
+        <div class="sidebar-head">
+            <div class="brand-mark"><i data-lucide="activity" class="w-6 h-6"></i></div>
+            <div class="collapsible" style="flex:1;min-width:0">
+                <div class="text-lg font-bold text-white leading-tight">Yeabkal-BPT</div>
+                <div class="text-xs text-slate-400" data-i18n="app_tagline">Blood pressure monitor</div>
+            </div>
+            <button id="closeDrawerBtn" class="icon-btn" type="button" aria-label="Close menu" data-i18n-aria="aria_menu_close"><i data-lucide="x" class="w-6 h-6"></i></button>
+            <button id="collapseBtn" class="icon-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" data-i18n-aria="aria_collapse" data-i18n-title="aria_collapse"><i data-lucide="chevrons-left" class="w-5 h-5"></i></button>
+        </div>
+
+        <nav class="nav">
+            <a class="nav-link" href="#/overview" data-route="overview" title="Overview" data-i18n-title="nav_overview">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span class="collapsible" data-i18n="nav_overview">Overview</span>
+            </a>
+            <a class="nav-link" href="#/log" data-route="log" title="Log blood pressure" data-i18n-title="nav_log">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i><span class="collapsible" data-i18n="nav_log">Log blood pressure</span>
+            </a>
+            <a class="nav-link" href="#/trends" data-route="trends" title="BP trends" data-i18n-title="nav_trends">
+                <i data-lucide="line-chart" class="w-5 h-5"></i><span class="collapsible" data-i18n="nav_trends">BP trends</span>
+            </a>
+            <a class="nav-link" href="#/history" data-route="history" title="History and daily averages" data-i18n-title="nav_history">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i><span class="collapsible" data-i18n="nav_history">History &amp; averages</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-foot">
+            <div class="collapsible">
+                <span class="label" style="margin-bottom:.35rem" data-i18n="appearance">Appearance</span>
+                <div class="seg three" role="group" aria-label="Appearance" data-i18n-aria="appearance">
+                    <button type="button" class="seg-btn" data-theme-pref="auto" aria-pressed="false"><i data-lucide="monitor" class="w-4 h-4"></i><span data-i18n="auto">Auto</span></button>
+                    <button type="button" class="seg-btn" data-theme-pref="light" aria-pressed="false"><i data-lucide="sun" class="w-4 h-4"></i><span data-i18n="light">Light</span></button>
+                    <button type="button" class="seg-btn" data-theme-pref="dark" aria-pressed="false"><i data-lucide="moon" class="w-4 h-4"></i><span data-i18n="dark">Dark</span></button>
                 </div>
             </div>
-            
-            <div class="flex items-center space-x-3">
-                <!-- Status Badge -->
-                <div id="connectionStatus" class="hidden sm:flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span id="statusText">Demo / Local Mode</span>
-                </div>
+            <div class="collapsible">
+                <label for="langSelect" class="label" style="margin-bottom:.35rem" data-i18n="language">Language</label>
+                <select id="langSelect" class="field" style="min-height:48px">
+                    <option value="en">English</option>
+                    <option value="am">አማርኛ</option>
+                </select>
+            </div>
+            <div id="connectionStatus" class="status-badge warn" title="Connection status">
+                <span id="statusDot" class="dot warn"></span>
+                <span id="statusText" class="collapsible">Demo / Local Mode</span>
+            </div>
+            <button id="openSettingsBtn" class="db-btn js-open-settings" type="button" title="DB Connection" data-i18n-title="db_conn">
+                <i data-lucide="database" class="w-4 h-4"></i><span class="collapsible" data-i18n="db_conn">DB Connection</span>
+            </button>
+        </div>
+    </aside>
 
-                <button id="openSettingsBtn" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 text-xs font-semibold transition-colors border border-sky-500/30">
-                    <i data-lucide="database" class="w-4 h-4"></i>
-                    <span>DB Connection</span>
+    <!-- ===================== Content ===================== -->
+    <div id="content">
+        <header id="topbar">
+            <button id="menuBtn" class="icon-btn" type="button" aria-label="Open menu" data-i18n-aria="aria_menu_open" aria-expanded="false" aria-controls="sidebar">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+            <h1 id="pageTitle">Overview</h1>
+            <div id="langWrap" style="position:relative">
+                <button id="langBtn" class="lang-btn" type="button" aria-label="Language" data-i18n-aria="language" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu">
+                    <i data-lucide="globe" class="w-4 h-4"></i><span id="langCode">EN</span><i data-lucide="chevron-down" class="w-4 h-4"></i>
                 </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Workspace -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-        <!-- Stat Cards -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- Avg Systolic -->
-            <div class="glass-panel p-5 rounded-2xl shadow-lg flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">7-Day Avg Systolic</span>
-                    <div class="flex items-baseline space-x-1 mt-1">
-                        <span id="statSystolic" class="text-3xl font-extrabold text-white">--</span>
-                        <span class="text-xs text-slate-400">mmHg</span>
-                    </div>
-                    <p id="statSystolicSub" class="text-xs text-slate-400 mt-1">Target: &lt;120 mmHg</p>
-                </div>
-                <div class="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
-                    <i data-lucide="arrow-up-right" class="w-6 h-6"></i>
+                <div id="langMenu" class="lang-menu" role="menu" hidden>
+                    <button type="button" class="lang-opt" role="menuitemradio" data-lang="en" aria-checked="true"><span>English</span><i data-lucide="check" class="w-4 h-4 chk"></i></button>
+                    <button type="button" class="lang-opt" role="menuitemradio" data-lang="am" aria-checked="false"><span>አማርኛ</span><i data-lucide="check" class="w-4 h-4 chk"></i></button>
                 </div>
             </div>
+            <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch theme">
+                <i data-lucide="sun" class="w-5 h-5 ico-sun"></i><i data-lucide="moon" class="w-5 h-5 ico-moon"></i>
+            </button>
+            <button id="topDbBtn" class="icon-btn js-open-settings" type="button" aria-label="Database connection" data-i18n-aria="aria_db">
+                <span style="position:relative;display:inline-flex">
+                    <i data-lucide="database" class="w-5 h-5"></i>
+                    <span id="topDot" class="dot warn" style="position:absolute;top:-4px;right:-5px;border:2px solid var(--bg);width:11px;height:11px"></span>
+                </span>
+            </button>
+        </header>
 
-            <!-- Avg Diastolic -->
-            <div class="glass-panel p-5 rounded-2xl shadow-lg flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">7-Day Avg Diastolic</span>
-                    <div class="flex items-baseline space-x-1 mt-1">
-                        <span id="statDiastolic" class="text-3xl font-extrabold text-white">--</span>
-                        <span class="text-xs text-slate-400">mmHg</span>
-                    </div>
-                    <p id="statDiastolicSub" class="text-xs text-slate-400 mt-1">Target: &lt;80 mmHg</p>
-                </div>
-                <div class="w-12 h-12 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
-                    <i data-lucide="arrow-down-right" class="w-6 h-6"></i>
-                </div>
-            </div>
+        <main id="scroll">
+            <div class="page">
 
-            <!-- Avg Pulse -->
-            <div class="glass-panel p-5 rounded-2xl shadow-lg flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Avg Heart Rate</span>
-                    <div class="flex items-baseline space-x-1 mt-1">
-                        <span id="statPulse" class="text-3xl font-extrabold text-white">--</span>
-                        <span class="text-xs text-slate-400">BPM</span>
-                    </div>
-                    <p class="text-xs text-slate-400 mt-1">7-day resting pulse</p>
-                </div>
-                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                    <i data-lucide="heart" class="w-6 h-6"></i>
-                </div>
-            </div>
-
-            <!-- Status Card -->
-            <div class="glass-panel p-5 rounded-2xl shadow-lg flex items-center justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Latest Status</span>
-                    <div class="mt-2">
-                        <span id="latestCategoryBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-700 text-slate-300">
-                            No Data
-                        </span>
-                    </div>
-                    <p id="latestCategoryDesc" class="text-xs text-slate-400 mt-2 line-clamp-1">Log a reading to check category</p>
-                </div>
-                <div class="w-12 h-12 rounded-xl bg-slate-750 border border-slate-700 flex items-center justify-center text-slate-400">
-                    <i data-lucide="shield-check" class="w-6 h-6"></i>
-                </div>
-            </div>
-        </section>
-
-        <!-- Main Content Layout -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- Left Form Panel (5 Cols) -->
-            <section class="lg:col-span-5 space-y-6">
-                <div class="glass-panel rounded-2xl p-6 shadow-lg border border-slate-750">
-                    <div class="flex items-center justify-between border-b border-slate-700/80 pb-4 mb-4">
-                        <div class="flex items-center space-x-2">
-                            <i data-lucide="plus-circle" class="w-5 h-5 text-sky-400"></i>
-                            <h2 class="text-base font-bold text-white">Log Blood Pressure</h2>
-                        </div>
-                        <span class="text-xs bg-slate-750 text-slate-300 px-2.5 py-1 rounded-full border border-slate-700">Database Sync</span>
+                <!-- ============ 1. Overview ============ -->
+                <section id="view-overview" class="view" data-view="overview">
+                    <div id="overviewEmpty" class="card hidden" style="padding:2rem 1.25rem;text-align:center">
+                        <div class="icon-chip bg-sky-500/10 text-sky-400" style="width:52px;height:52px;margin:0 auto .75rem"><i data-lucide="heart" class="w-6 h-6"></i></div>
+                        <h2 class="text-lg font-bold text-white" data-i18n="ov_empty_title">No readings yet</h2>
+                        <p class="text-sm text-slate-400 mt-1 mb-4" data-i18n="ov_empty_text">Log your first reading to see your averages and status here.</p>
+                        <a href="#/log" class="btn-primary" style="text-decoration:none;max-width:280px;margin:0 auto" data-i18n="log_a_reading">Log a reading</a>
                     </div>
 
-                    <form id="bpForm" class="space-y-4">
-                        <!-- Date & Time of Day -->
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label for="logDate" class="block text-xs font-medium text-slate-300 mb-1">Date</label>
-                                <input type="date" id="logDate" required class="w-full px-3 py-2 text-sm bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:border-sky-500 text-white">
+                    <div id="overviewContent" class="space-y-5">
+                        <div class="grid gap-4 lg:grid-cols-5">
+                            <!-- Latest status -->
+                            <div class="card p-5 lg:col-span-3">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <h2 class="text-sm font-semibold text-slate-300" data-i18n="latest_avg">Latest daily average</h2>
+                                        <p id="heroDate" class="text-xs text-slate-400 mt-0.5">--</p>
+                                    </div>
+                                    <span id="latestCategoryBadge" class="badge bg-slate-700 text-slate-300">No data</span>
+                                </div>
+                                <div class="mt-4 flex items-baseline gap-2">
+                                    <span id="heroReading" class="hero-num">--</span>
+                                    <span class="text-sm text-slate-400">mmHg</span>
+                                </div>
+                                <p id="latestCategoryDesc" class="text-sm text-slate-300 mt-2">Log a reading to check category</p>
+                                <div id="heroSplit" class="mt-4 grid grid-cols-2 gap-2"></div>
                             </div>
-                            <div>
-                                <label for="period" class="block text-xs font-medium text-slate-300 mb-1">Time of Day</label>
-                                <select id="period" class="w-full px-3 py-2 text-sm bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:border-sky-500 text-white">
-                                    <option value="morning">🌅 Morning</option>
-                                    <option value="evening">🌙 Evening</option>
-                                </select>
+
+                            <!-- Today -->
+                            <div class="lg:col-span-2">
+                                <h2 class="section-title" data-i18n="today">Today</h2>
+                                <div id="todayChips" class="grid grid-cols-2 lg:grid-cols-1 gap-3"></div>
                             </div>
                         </div>
 
-                        <!-- Readings Grid -->
-                        <div class="bg-slate-900/60 border border-slate-750 p-4 rounded-xl space-y-3">
-                            <div class="grid grid-cols-3 gap-2">
-                                <div>
-                                    <label for="systolic" class="block text-[11px] font-medium text-slate-400 mb-1">Systolic</label>
-                                    <input type="number" id="systolic" min="60" max="250" placeholder="120" required class="w-full px-2.5 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-sky-500 text-white">
-                                </div>
-                                <div>
-                                    <label for="diastolic" class="block text-[11px] font-medium text-slate-400 mb-1">Diastolic</label>
-                                    <input type="number" id="diastolic" min="40" max="150" placeholder="80" required class="w-full px-2.5 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-sky-500 text-white">
-                                </div>
-                                <div>
-                                    <label for="pulse" class="block text-[11px] font-medium text-slate-400 mb-1">Pulse</label>
-                                    <input type="number" id="pulse" min="40" max="200" placeholder="70" class="w-full px-2.5 py-2 text-sm bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-sky-500 text-white">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Beta Blocker Checkbox -->
-                        <div class="flex items-center space-x-2 pt-1 pb-1">
-                            <input type="checkbox" id="takingBetaBlocker" class="w-4 h-4 rounded border-slate-700 bg-slate-900 text-sky-500 focus:ring-sky-500 focus:ring-offset-slate-900">
-                            <label for="takingBetaBlocker" class="text-xs font-medium text-slate-300 cursor-pointer select-none flex items-center space-x-1.5">
-                                <i data-lucide="pill" class="w-3.5 h-3.5 text-sky-400"></i>
-                                <span>Took Beta Blocker today</span>
-                            </label>
-                        </div>
-
-                        <!-- Notes -->
+                        <!-- 7-day averages -->
                         <div>
-                            <label for="notes" class="block text-xs font-medium text-slate-300 mb-1">Notes / Tags (Optional)</label>
-                            <input type="text" id="notes" placeholder="e.g., rested 5 mins, post-walk" class="w-full px-3 py-2 text-sm bg-slate-900 border border-slate-700 rounded-xl focus:outline-none focus:border-sky-500 text-white">
+                            <h2 class="section-title" data-i18n="avg7">7-day averages</h2>
+                            <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
+                                <div class="card p-4">
+                                    <div class="flex items-start justify-between">
+                                        <span class="text-xs font-medium text-slate-400" data-i18n="systolic">Systolic</span>
+                                        <span class="icon-chip bg-rose-500/10 text-rose-400"><i data-lucide="arrow-up-right" class="w-4 h-4"></i></span>
+                                    </div>
+                                    <div class="mt-2 flex items-baseline gap-1">
+                                        <span id="statSystolic" class="text-3xl font-extrabold text-white tabular-nums">--</span>
+                                        <span class="text-xs text-slate-400">mmHg</span>
+                                    </div>
+                                    <p id="statSystolicSub" class="text-xs text-slate-400 mt-1" data-i18n="target_sys">Target: &lt;120</p>
+                                </div>
+                                <div class="card p-4">
+                                    <div class="flex items-start justify-between">
+                                        <span class="text-xs font-medium text-slate-400" data-i18n="diastolic">Diastolic</span>
+                                        <span class="icon-chip bg-sky-500/10 text-sky-400"><i data-lucide="arrow-down-right" class="w-4 h-4"></i></span>
+                                    </div>
+                                    <div class="mt-2 flex items-baseline gap-1">
+                                        <span id="statDiastolic" class="text-3xl font-extrabold text-white tabular-nums">--</span>
+                                        <span class="text-xs text-slate-400">mmHg</span>
+                                    </div>
+                                    <p id="statDiastolicSub" class="text-xs text-slate-400 mt-1" data-i18n="target_dia">Target: &lt;80</p>
+                                </div>
+                                <div class="card p-4 col-span-2 lg:col-span-1">
+                                    <div class="flex items-start justify-between">
+                                        <span class="text-xs font-medium text-slate-400" data-i18n="heart_rate">Heart rate</span>
+                                        <span class="icon-chip bg-emerald-500/10 text-emerald-400"><i data-lucide="heart" class="w-4 h-4"></i></span>
+                                    </div>
+                                    <div class="mt-2 flex items-baseline gap-1">
+                                        <span id="statPulse" class="text-3xl font-extrabold text-white tabular-nums">--</span>
+                                        <span class="text-xs text-slate-400">BPM</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1" data-i18n="resting_pulse">7-day resting pulse</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============ 2. Log blood pressure ============ -->
+                <section id="view-log" class="view" data-view="log">
+                    <div style="max-width:560px;margin:0 auto">
+                        <form id="bpForm" class="space-y-5" novalidate>
+                            <div>
+                                <span class="label" data-i18n="time_of_day">Time of day</span>
+                                <input type="hidden" id="period" value="morning">
+                                <div class="seg" role="group" aria-label="Time of day" data-i18n-aria="time_of_day">
+                                    <button type="button" class="seg-btn" data-seg="morning" aria-pressed="true"><i data-lucide="sun" class="w-4 h-4"></i><span data-i18n="morning">Morning</span></button>
+                                    <button type="button" class="seg-btn" data-seg="evening" aria-pressed="false"><i data-lucide="moon" class="w-4 h-4"></i><span data-i18n="evening">Evening</span></button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="logDate" class="label" data-i18n="date">Date</label>
+                                <input type="date" id="logDate" required class="field">
+                            </div>
+
+                            <div class="card p-4">
+                                <div class="grid grid-cols-3 gap-3">
+                                    <div>
+                                        <label for="systolic" class="label" style="text-align:center" data-i18n="systolic">Systolic</label>
+                                        <input type="number" id="systolic" inputmode="numeric" min="60" max="250" placeholder="120" required autocomplete="off" class="field field-num">
+                                    </div>
+                                    <div>
+                                        <label for="diastolic" class="label" style="text-align:center" data-i18n="diastolic">Diastolic</label>
+                                        <input type="number" id="diastolic" inputmode="numeric" min="40" max="150" placeholder="80" required autocomplete="off" class="field field-num">
+                                    </div>
+                                    <div>
+                                        <label for="pulse" class="label" style="text-align:center" data-i18n="pulse">Pulse</label>
+                                        <input type="number" id="pulse" inputmode="numeric" min="40" max="200" placeholder="70" autocomplete="off" class="field field-num">
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-3 text-center" data-i18n="units_hint">mmHg for blood pressure, BPM for pulse (optional)</p>
+                            </div>
+
+                            <label for="takingBetaBlocker" class="switch-row">
+                                <span class="flex items-center gap-2 text-sm font-semibold text-slate-200">
+                                    <i data-lucide="pill" class="w-4 h-4 text-sky-400"></i><span data-i18n="beta">Took beta blocker today</span>
+                                </span>
+                                <input type="checkbox" id="takingBetaBlocker" class="switch">
+                            </label>
+
+                            <div>
+                                <label for="notes" class="label" data-i18n="notes_opt">Notes (optional)</label>
+                                <input type="text" id="notes" placeholder="e.g., rested 5 mins, post-walk" data-i18n-ph="notes_ph" autocomplete="off" class="field">
+                            </div>
+
+                            <!-- Save sits in the thumb zone and stays pinned above the home indicator -->
+                            <div class="sticky-actions">
+                                <button type="submit" class="btn-primary">
+                                    <i data-lucide="cloud-upload" class="w-5 h-5"></i><span data-i18n="save_reading">Save reading</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- ============ 3. BP Trends ============ -->
+                <section id="view-trends" class="view" data-view="trends">
+                    <div id="trendEmpty" class="card hidden" style="padding:2rem 1.25rem;text-align:center">
+                        <h2 class="text-lg font-bold text-white" data-i18n="tr_empty_title">Nothing to chart yet</h2>
+                        <p class="text-sm text-slate-400 mt-1 mb-4" data-i18n="tr_empty_text">Trends appear once you have logged a reading.</p>
+                        <a href="#/log" class="btn-primary" style="text-decoration:none;max-width:280px;margin:0 auto" data-i18n="log_a_reading">Log a reading</a>
+                    </div>
+
+                    <div id="trendContent" class="space-y-4">
+                        <div class="flex gap-2" role="group" aria-label="Date range" data-i18n-aria="aria_range">
+                            <button type="button" class="range-chip" data-range="7" aria-pressed="false" data-i18n="r7">7 days</button>
+                            <button type="button" class="range-chip" data-range="30" aria-pressed="true" data-i18n="r30">30 days</button>
+                            <button type="button" class="range-chip" data-range="0" aria-pressed="false" data-i18n="rall">All</button>
                         </div>
 
-                        <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-semibold text-sm rounded-xl shadow-lg shadow-sky-500/20 transition-all flex items-center justify-center space-x-2">
-                            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
-                            <span>Save</span>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="card p-3">
+                                <div class="text-xs text-slate-400" data-i18n="average">Average</div>
+                                <div id="sumAvg" class="text-lg font-bold text-white tabular-nums mt-1">--</div>
+                            </div>
+                            <div class="card p-3">
+                                <div class="text-xs text-slate-400" data-i18n="high_sys">Highest sys.</div>
+                                <div id="sumHigh" class="text-lg font-bold text-rose-300 tabular-nums mt-1">--</div>
+                            </div>
+                            <div class="card p-3">
+                                <div class="text-xs text-slate-400" data-i18n="low_sys">Lowest sys.</div>
+                                <div id="sumLow" class="text-lg font-bold text-emerald-300 tabular-nums mt-1">--</div>
+                            </div>
+                        </div>
+
+                        <div class="grid gap-4 lg:grid-cols-2">
+                            <div class="card p-4">
+                                <h2 class="text-base font-bold text-white mb-3" data-i18n="bp">Blood pressure</h2>
+                                <div class="chart-box"><canvas id="bpChart"></canvas></div>
+                            </div>
+                            <div class="card p-4">
+                                <h2 class="text-base font-bold text-white mb-3" data-i18n="heart_rate">Heart rate</h2>
+                                <div class="chart-box"><canvas id="pulseChart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============ 4. History & Daily Averages ============ -->
+                <section id="view-history" class="view" data-view="history">
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <span id="logCount" class="text-sm text-slate-300 font-medium">0 days recorded</span>
+                        <button id="exportCsvBtn" type="button" class="btn-secondary">
+                            <i data-lucide="download" class="w-4 h-4 text-sky-400"></i><span data-i18n="export_csv">Export CSV</span>
                         </button>
-                    </form>
-                </div>
-            </section>
+                    </div>
 
-            <!-- Right Panel: Chart & Logs Table (7 Cols) -->
-            <section class="lg:col-span-7 space-y-6">
-                <!-- Chart -->
-                <div class="glass-panel rounded-2xl p-6 shadow-lg border border-slate-750">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center space-x-2">
-                            <i data-lucide="line-chart" class="w-5 h-5 text-sky-400"></i>
-                            <h2 class="text-base font-bold text-white">Blood Pressure Trends</h2>
+                    <div id="historyEmpty" class="card hidden" style="padding:2rem 1.25rem;text-align:center">
+                        <h2 class="text-lg font-bold text-white" data-i18n="hist_empty_title">No entries yet</h2>
+                        <p class="text-sm text-slate-400 mt-1" data-i18n="hist_empty_text">Saved readings and daily averages will be listed here.</p>
+                    </div>
+
+                    <!-- Mobile: card list -->
+                    <div id="historyCards" class="space-y-3 md:hidden"></div>
+
+                    <!-- Tablet / desktop: table -->
+                    <div class="card hidden md:block" style="overflow:hidden">
+                        <div class="table-wrap custom-scrollbar">
+                            <table class="text-slate-300">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="date">Date</th>
+                                        <th data-i18n="morning">Morning</th>
+                                        <th data-i18n="evening">Evening</th>
+                                        <th data-i18n="daily_avg">Daily average</th>
+                                        <th data-i18n="heart_rate">Heart rate</th>
+                                        <th data-i18n="th_status">Status</th>
+                                        <th data-i18n="th_meds">Meds</th>
+                                        <th style="text-align:right" data-i18n="th_action">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logsTableBody"></tbody>
+                            </table>
                         </div>
                     </div>
-                    <div class="relative w-full h-64">
-                        <canvas id="bpChart"></canvas>
-                    </div>
-                </div>
+                </section>
 
-                <!-- History Table -->
-                <div class="glass-panel rounded-2xl p-6 shadow-lg border border-slate-750">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center space-x-2">
-                            <i data-lucide="calendar" class="w-5 h-5 text-sky-400"></i>
-                            <h2 class="text-base font-bold text-white">History & Daily Averages</h2>
-                        </div>
-                        <span id="logCount" class="text-xs text-slate-400 font-medium">0 days recorded</span>
-                    </div>
-<div class="flex items-center space-x-3">
-    <span id="logCount" class="text-xs text-slate-400 font-medium">0 days recorded</span>
-    <button id="exportCsvBtn" type="button" class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition-colors">
-        <i data-lucide="download" class="w-3.5 h-3.5 text-sky-400"></i>
-        <span>Export CSV</span>
-    </button>
-</div>
-                    <div class="overflow-x-auto custom-scrollbar max-h-80">
-                        <table class="w-full text-left text-xs text-slate-300">
-                            <thead class="bg-slate-800 uppercase text-[10px] text-slate-400 tracking-wider sticky top-0 border-b border-slate-700">
-                                <tr>
-                                    <th class="py-3 px-3">Date</th>
-                                    <th class="py-3 px-3">Morning</th>
-                                    <th class="py-3 px-3">Evening</th>
-                                    <th class="py-3 px-3">Daily Average</th>
-                                    <th class="py-3 px-3">Heart Rate</th>
-                                    <th class="py-3 px-3">Status</th>
-                                    <th class="py-3 px-3">Meds</th>
-                                    <th class="py-3 px-3 text-right">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="logsTableBody" class="divide-y divide-slate-800">
-                                <!-- Rows injected here -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-        </div>
-    </main>
+            </div>
+        </main>
+    </div>
 
-    <!-- Turso Connection Modal -->
-    <div id="settingsModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-700 space-y-4">
+    <!-- Quick-log button (mobile) -->
+    <a id="fab" href="#/log" aria-label="Log blood pressure" data-i18n-aria="nav_log"><i data-lucide="plus" class="w-5 h-5"></i><span data-i18n="fab_log">Log</span></a>
+
+    <!-- Toast -->
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Turso Connection Modal / bottom sheet -->
+    <div id="settingsModal" class="hidden">
+        <div class="sheet space-y-4" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
             <div class="flex items-center justify-between border-b border-slate-700 pb-3">
                 <div class="flex items-center space-x-2 text-sky-400">
                     <i data-lucide="key" class="w-5 h-5"></i>
-                    <h3 class="font-bold text-white text-base">Turso Database Settings</h3>
+                    <h3 id="settingsTitle" class="font-bold text-white text-base" data-i18n="set_title">Turso Database Settings</h3>
                 </div>
-                <button id="closeSettingsBtn" class="text-slate-400 hover:text-white p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+                <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close" data-i18n-aria="aria_close"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
 
-            <p class="text-xs text-slate-400 leading-relaxed">
+            <p class="text-xs text-slate-400 leading-relaxed" data-i18n-html="set_desc">
                 Paste your Turso Auth Token below to sync directly with your database <code class="text-sky-300">bp-yebakal</code>.
             </p>
 
             <div class="space-y-3">
                 <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">Turso HTTP Endpoint</label>
-                    <input type="text" id="tursoUrlInput" readonly value="https://bp-yebakal.aws-eu-west-1.turso.io/v2/pipeline" class="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-lg text-slate-400 font-mono">
+                    <label class="label" data-i18n="set_endpoint">Turso HTTP Endpoint</label>
+                    <input type="text" id="tursoUrlInput" readonly value="https://bp-yebakal.aws-eu-west-1.turso.io/v2/pipeline" class="field text-slate-400" style="font-size:13px;font-family:ui-monospace,monospace">
                 </div>
-
                 <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">Turso Auth Token (JWT)</label>
-                    <textarea id="tursoTokenInput" rows="3" placeholder="eyJhbGciOi..." class="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-lg text-white font-mono focus:border-sky-500 focus:outline-none"></textarea>
+                    <label for="tursoTokenInput" class="label">Turso Auth Token (JWT)</label>
+                    <textarea id="tursoTokenInput" rows="3" placeholder="eyJhbGciOi..." class="field" style="padding:12px 14px;font-size:16px;font-family:ui-monospace,monospace;min-height:96px"></textarea>
                 </div>
             </div>
 
-            <div class="flex items-center space-x-2 pt-2">
-                <button id="saveTokenBtn" class="flex-1 py-2.5 bg-sky-500 hover:bg-sky-600 text-white rounded-xl text-xs font-semibold shadow-md transition-all">
-                    Save & Test Connection
-                </button>
-                <button id="clearTokenBtn" class="px-3 py-2.5 bg-slate-700 hover:bg-slate-650 text-slate-300 rounded-xl text-xs font-medium">
-                    Clear Token
-                </button>
+            <div class="flex items-center gap-2 pt-1">
+                <button id="saveTokenBtn" type="button" class="btn-primary" style="flex:1;min-height:52px;font-size:15px" data-i18n="set_save">Save &amp; test connection</button>
+                <button id="clearTokenBtn" type="button" class="btn-secondary" style="min-height:52px" data-i18n="set_clear">Clear token</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Application Script Logic -->
-    <script>
-        const TURSO_ENDPOINT = "https://bp-yebakal.aws-eu-west-1.turso.io/v2/pipeline";
-        
-        // Initial Local Seed Data
-        const DEMO_LOGS = [
-            { log_date: '2026-12-01', morning_sys: 118, morning_dia: 76, morning_pulse: 68, evening_sys: 122, evening_dia: 78, evening_pulse: 70, notes: 'Feeling great' },
-            { log_date: '2026-12-02', morning_sys: 124, morning_dia: 81, morning_pulse: 72, evening_sys: 126, evening_dia: 83, evening_pulse: 74, notes: 'Coffee morning' },
-            { log_date: '2026-12-03', morning_sys: 132, morning_dia: 85, morning_pulse: 75, evening_sys: 138, evening_dia: 88, evening_pulse: 79, notes: 'Stressful day' },
-            { log_date: '2026-12-04', morning_sys: 120, morning_dia: 79, morning_pulse: 69, evening_sys: 124, evening_dia: 80, evening_pulse: 71, notes: 'Regular routine' },
-            { log_date: '2026-12-05', morning_sys: 116, morning_dia: 75, morning_pulse: 66, evening_sys: 119, evening_dia: 77, evening_pulse: 68, notes: 'Weekend calm' }
-        ];
+<!-- Application Script Logic -->
+<script>
+    const TURSO_ENDPOINT = "https://bp-yebakal.aws-eu-west-1.turso.io/v2/pipeline";
 
-        let logs = JSON.parse(localStorage.getItem('vitals_bp_logs')) || DEMO_LOGS;
-        let tursoToken = localStorage.getItem('turso_auth_token') || "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTY0NjM0ODksImlkIjoiMDFhMjQ1OTAtOGYwMS03MzUxLTk1ZDAtNTVlY2NiNDFjMjI3Iiwia2lkIjoicDRhU0prVVk1aEVfSHlPYWlxRnlUWl9oQ2l5WWJFSGtoa2o5SnA0RjZ6ayIsInJpZCI6ImU1NjRhMmIwLWVhODctNDc2NC05NGI2LTRmZGJiZThkMTQ5YiJ9.RwSf-AiX2YZA3G6lnFkd7WgVoDrs2v0tOZyg88clqX5k1OVp9hD0maQkBEIG7KY3ZW0ASI8MrT6v2NMZXNfUCA";
-        let chartInstance = null;
+    // ---------- Tiny helpers ----------
+    const $ = (id) => document.getElementById(id);
+    const refreshIcons = () => { if (window.lucide) lucide.createIcons(); };
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pad = (n) => String(n).padStart(2, '0');
+    const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+    const parseDate = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+    const fmtShort = (s) => parseDate(s).toLocaleDateString(LOCALES[lang] || 'en-US', { month: 'short', day: 'numeric' });
+    const fmtLong = (s) => parseDate(s).toLocaleDateString(LOCALES[lang] || 'en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const safeGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
 
-        // AHA Blood Pressure Classification
-        function getAHACategory(sys, dia) {
-            if (!sys || !dia) return { label: 'Pending', color: 'bg-slate-700 text-slate-300', desc: 'Awaiting readings' };
-            if (sys >= 180 || dia >= 120) return { label: 'Crisis', color: 'bg-red-600 text-white', desc: 'Consult doctor immediately' };
-            if (sys >= 140 || dia >= 90) return { label: 'Stage 2', color: 'bg-rose-500 text-white', desc: 'High Blood Pressure Stage 2' };
-            if ((sys >= 130 && sys <= 139) || (dia >= 80 && dia <= 89)) return { label: 'Stage 1', color: 'bg-amber-500 text-white', desc: 'High Blood Pressure Stage 1' };
-            if ((sys >= 120 && sys <= 129) && dia < 80) return { label: 'Elevated', color: 'bg-yellow-500 text-white', desc: 'Elevated BP reading' };
-            return { label: 'Normal', color: 'bg-emerald-500 text-white', desc: 'Optimal healthy range' };
+    // ============================================================
+    //  Languages: English (default), Amharic
+    // ============================================================
+    const I18N = {
+        en: {
+            app_tagline: 'Blood pressure monitor', nav_overview: 'Overview', nav_log: 'Log blood pressure', nav_trends: 'BP trends', nav_history: 'History & averages',
+            appearance: 'Appearance', auto: 'Auto', light: 'Light', dark: 'Dark', language: 'Language', db_conn: 'DB Connection',
+            status_demo: 'Demo / Local Mode', status_live: 'Database live', status_error: 'Database token error',
+            aria_menu_open: 'Open menu', aria_menu_close: 'Close menu', aria_collapse: 'Collapse sidebar', aria_main_nav: 'Main navigation',
+            aria_theme_to_light: 'Switch to light mode', aria_theme_to_dark: 'Switch to dark mode', aria_db: 'Database connection', aria_close: 'Close',
+            ov_empty_title: 'No readings yet', ov_empty_text: 'Log your first reading to see your averages and status here.', log_a_reading: 'Log a reading',
+            latest_avg: 'Latest daily average', today: 'Today', avg7: '7-day averages', systolic: 'Systolic', diastolic: 'Diastolic', heart_rate: 'Heart rate', pulse: 'Pulse',
+            target_sys: 'Target: <120', target_dia: 'Target: <80', resting_pulse: '7-day resting pulse', one_of_two: '(1 of 2 readings)',
+            not_logged: 'Not logged', tap_to_log: 'Tap to log', logged: '{v} logged',
+            time_of_day: 'Time of day', morning: 'Morning', evening: 'Evening', date: 'Date', units_hint: 'mmHg for blood pressure, BPM for pulse (optional)',
+            beta: 'Took beta blocker today', notes_opt: 'Notes (optional)', notes_ph: 'e.g., rested 5 mins, post-walk', save_reading: 'Save reading',
+            toast_saved_morning: 'Morning reading saved', toast_saved_evening: 'Evening reading saved',
+            toast_save_db_fail: 'Saved on this device, but the database update failed: {e}',
+            tr_empty_title: 'Nothing to chart yet', tr_empty_text: 'Trends appear once you have logged a reading.',
+            aria_range: 'Date range', r7: '7 days', r30: '30 days', rall: 'All', average: 'Average', high_sys: 'Highest sys.', low_sys: 'Lowest sys.', bp: 'Blood pressure',
+            chart_sys: 'Avg systolic', chart_dia: 'Avg diastolic', chart_pulse: 'Avg heart rate (BPM)',
+            days_recorded_one: '1 day recorded', days_recorded: '{n} days recorded', export_csv: 'Export CSV',
+            hist_empty_title: 'No entries yet', hist_empty_text: 'Saved readings and daily averages will be listed here.',
+            daily_avg: 'Daily average', th_status: 'Status', th_meds: 'Meds', th_action: 'Action', one_reading: '1 reading',
+            beta_badge: 'Beta blocker', yes: 'Yes', del: 'Delete', aria_delete: 'Delete entry for {d}', confirm_delete: 'Delete the entry for {d}?',
+            toast_deleted: 'Entry deleted', toast_del_db_fail: 'Deleted here, but the database delete failed', toast_no_logs: 'No blood pressure logs to export.',
+            set_title: 'Turso Database Settings',
+            set_desc: 'Paste your Turso Auth Token below to sync directly with your database <code class="text-sky-300">bp-yebakal</code>.',
+            set_endpoint: 'Turso HTTP Endpoint', set_save: 'Save & test connection', set_clear: 'Clear token', fab_log: 'Log',
+            cat_pending: 'Pending', cat_pending_d: 'Awaiting readings', cat_normal: 'Normal', cat_normal_d: 'Optimal healthy range',
+            cat_elevated: 'Elevated', cat_elevated_d: 'Elevated BP reading', cat_stage1: 'Stage 1', cat_stage1_d: 'High Blood Pressure Stage 1',
+            cat_stage2: 'Stage 2', cat_stage2_d: 'High Blood Pressure Stage 2', cat_crisis: 'Crisis', cat_crisis_d: 'Consult doctor immediately'
+        },
+        am: {
+            app_tagline: 'የደም ግፊት መቆጣጠሪያ', nav_overview: 'አጠቃላይ እይታ', nav_log: 'የደም ግፊት መዝግብ', nav_trends: 'የግፊት አዝማሚያ', nav_history: 'ታሪክ እና አማካዮች',
+            appearance: 'ገጽታ', auto: 'ራስ-ሰር', light: 'ብርሃን', dark: 'ጨለማ', language: 'ቋንቋ', db_conn: 'የውሂብ ጎታ ግንኙነት',
+            status_demo: 'ማሳያ / የአካባቢ ሁነታ', status_live: 'የውሂብ ጎታ ተገናኝቷል', status_error: 'የውሂብ ጎታ ቶኬን ስህተት',
+            aria_menu_open: 'ምናሌ ክፈት', aria_menu_close: 'ምናሌ ዝጋ', aria_collapse: 'የጎን አሞሌ ሰብስብ', aria_main_nav: 'ዋና አሰሳ',
+            aria_theme_to_light: 'ወደ ብርሃን ገጽታ ቀይር', aria_theme_to_dark: 'ወደ ጨለማ ገጽታ ቀይር', aria_db: 'የውሂብ ጎታ ግንኙነት', aria_close: 'ዝጋ',
+            ov_empty_title: 'እስካሁን ምንም መለኪያ የለም', ov_empty_text: 'አማካዮችዎንና ሁኔታዎን እዚህ ለማየት የመጀመሪያ መለኪያዎን ይመዝግቡ።', log_a_reading: 'መለኪያ መዝግብ',
+            latest_avg: 'የቅርብ ጊዜ ዕለታዊ አማካይ', today: 'ዛሬ', avg7: 'የ7 ቀን አማካዮች', systolic: 'ሲስቶሊክ', diastolic: 'ዲያስቶሊክ', heart_rate: 'የልብ ምት', pulse: 'የልብ ምት',
+            target_sys: 'ግብ፦ <120', target_dia: 'ግብ፦ <80', resting_pulse: 'የ7 ቀን የእረፍት የልብ ምት', one_of_two: '(ከ2 መለኪያ 1)',
+            not_logged: 'አልተመዘገበም', tap_to_log: 'ለመመዝገብ ይንኩ', logged: '{v} ተመዝግቧል',
+            time_of_day: 'የቀኑ ሰዓት', morning: 'ጠዋት', evening: 'ምሽት', date: 'ቀን', units_hint: 'ለደም ግፊት mmHg፣ ለልብ ምት BPM (አማራጭ)',
+            beta: 'ዛሬ ቤታ ብሎከር ወስጃለሁ', notes_opt: 'ማስታወሻ (አማራጭ)', notes_ph: 'ለምሳሌ፦ 5 ደቂቃ አርፌ፣ ከእግር ጉዞ በኋላ', save_reading: 'መለኪያ አስቀምጥ',
+            toast_saved_morning: 'የጠዋት መለኪያ ተቀምጧል', toast_saved_evening: 'የምሽት መለኪያ ተቀምጧል',
+            toast_save_db_fail: 'በዚህ መሳሪያ ላይ ተቀምጧል፣ ነገር ግን የውሂብ ጎታ ማዘመን አልተሳካም፦ {e}',
+            tr_empty_title: 'እስካሁን የሚታይ ገበታ የለም', tr_empty_text: 'መለኪያ ከመዘገቡ በኋላ አዝማሚያዎች ይታያሉ።',
+            aria_range: 'የጊዜ ክልል', r7: '7 ቀን', r30: '30 ቀን', rall: 'ሁሉም', average: 'አማካይ', high_sys: 'ከፍተኛ ሲስ.', low_sys: 'ዝቅተኛ ሲስ.', bp: 'የደም ግፊት',
+            chart_sys: 'አማካይ ሲስቶሊክ', chart_dia: 'አማካይ ዲያስቶሊክ', chart_pulse: 'አማካይ የልብ ምት (BPM)',
+            days_recorded: '{n} ቀን ተመዝግቧል', export_csv: 'CSV ላክ',
+            hist_empty_title: 'እስካሁን ምንም መዝገብ የለም', hist_empty_text: 'የተቀመጡ መለኪያዎችና ዕለታዊ አማካዮች እዚህ ይዘረዘራሉ።',
+            daily_avg: 'ዕለታዊ አማካይ', th_status: 'ሁኔታ', th_meds: 'መድኃኒት', th_action: 'እርምጃ', one_reading: '1 መለኪያ',
+            beta_badge: 'ቤታ ብሎከር', yes: 'አዎ', del: 'ሰርዝ', aria_delete: 'የ{d} መዝገብ ሰርዝ', confirm_delete: 'የ{d} መዝገብ ይሰረዝ?',
+            toast_deleted: 'መዝገቡ ተሰርዟል', toast_del_db_fail: 'እዚህ ተሰርዟል፣ ነገር ግን ከውሂብ ጎታ መሰረዝ አልተሳካም', toast_no_logs: 'ለመላክ የደም ግፊት መዝገብ የለም።',
+            set_title: 'የTurso ውሂብ ጎታ ቅንብሮች',
+            set_desc: 'ከውሂብ ጎታዎ <code class="text-sky-300">bp-yebakal</code> ጋር በቀጥታ ለማመሳሰል የTurso Auth Token ከታች ይለጥፉ።',
+            set_endpoint: 'Turso HTTP የመጨረሻ ነጥብ', set_save: 'አስቀምጥና ግንኙነት ሞክር', set_clear: 'ቶኬን አጽዳ', fab_log: 'መዝግብ',
+            cat_pending: 'በመጠባበቅ ላይ', cat_pending_d: 'መለኪያ በመጠበቅ ላይ', cat_normal: 'መደበኛ', cat_normal_d: 'ጤናማ ምቹ ክልል',
+            cat_elevated: 'ከፍ ያለ', cat_elevated_d: 'ከፍ ያለ የደም ግፊት መለኪያ', cat_stage1: 'ደረጃ 1', cat_stage1_d: 'ከፍተኛ የደም ግፊት ደረጃ 1',
+            cat_stage2: 'ደረጃ 2', cat_stage2_d: 'ከፍተኛ የደም ግፊት ደረጃ 2', cat_crisis: 'አደገኛ', cat_crisis_d: 'ወዲያውኑ ሐኪም ያማክሩ'
         }
+    };
+    const LOCALES = { en: 'en-US', am: 'am-ET' };
+    const LANG_CODES = { en: 'EN', am: 'አማ' };
+    const LANG_KEY = 'bp_lang';
+    let lang = I18N[safeGet(LANG_KEY)] ? safeGet(LANG_KEY) : 'en';          // English unless the user picked another
+    let lastStatus = { connected: false, key: 'status_demo' };
 
-        // Turso HTTP Client
-        async function queryTurso(sql, args = []) {
-            if (!tursoToken) return null;
-
-            const formattedArgs = args.map(val => {
-                if (val === null || val === undefined) return { type: "null" };
-                if (typeof val === "number") return { type: "integer", value: String(val) };
-                return { type: "text", value: String(val) };
-            });
-
-            const res = await fetch(TURSO_ENDPOINT, {
-                method: "POST",
-                headers: {
-                    "Authorization": `Bearer ${tursoToken}`,
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    requests: [
-                        { type: "execute", stmt: { sql, args: formattedArgs } },
-                        { type: "close" }
-                    ]
-                })
-            });
-
-            if (!res.ok) {
-                const errData = await res.json().catch(() => ({}));
-                throw new Error(errData.error || `HTTP ${res.status}`);
-            }
-
-            const data = await res.json();
-            const execResult = data.results?.[0]?.response?.result;
-            if (!execResult) return [];
-
-            const cols = execResult.cols.map(c => c.name);
-            return execResult.rows.map(row => {
-                const obj = {};
-                row.forEach((cell, idx) => {
-                    obj[cols[idx]] = cell.type === "null" ? null : (cell.type === "integer" || cell.type === "float" ? Number(cell.value) : cell.value);
-                });
-                return obj;
-            });
-        }
-
-        // Sync with Turso DB
-        async function syncWithTurso() {
-            if (!tursoToken) {
-                updateConnectionStatus(false, "Demo / Local Mode");
-                return;
-            }
-
-            try {
-                // Ensure table exists
-                await queryTurso(`
-                    CREATE TABLE IF NOT EXISTS bp_daily_logs (
-                        log_date TEXT PRIMARY KEY,
-                        morning_sys INTEGER,
-                        morning_dia INTEGER,
-                        morning_pulse INTEGER,
-                        evening_sys INTEGER,
-                        evening_dia INTEGER,
-                        evening_pulse INTEGER,
-                        taking_beta_blocker INTEGER DEFAULT 0,
-                        notes TEXT,
-                        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-                    )
-                `);
-
-                // Add the beta blocker column to tables created before it existed
-                try {
-                    await queryTurso("ALTER TABLE bp_daily_logs ADD COLUMN taking_beta_blocker INTEGER DEFAULT 0");
-                } catch (e) {
-                    // Column already exists
-                }
-
-                // Fetch database records
-                const remoteRows = await queryTurso("SELECT * FROM bp_daily_logs ORDER BY log_date ASC");
-                if (remoteRows) {
-                    logs = remoteRows;
-                    localStorage.setItem('vitals_bp_logs', JSON.stringify(logs));
-                }
-                updateConnectionStatus(true, "Database Live Connected");
-                render();
-            } catch (err) {
-                console.error("Database Sync Error:", err);
-                updateConnectionStatus(false, "Database Token Error");
-            }
-        }
-
-        function updateConnectionStatus(connected, text) {
-            const badge = document.getElementById('connectionStatus');
-            const statusText = document.getElementById('statusText');
-            badge.classList.remove('hidden');
-
-            if (connected) {
-                badge.className = "hidden sm:flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
-                statusText.textContent = text;
-            } else {
-                badge.className = "hidden sm:flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20";
-                statusText.textContent = text;
-            }
-        }
-
-        // Form Submission
-        document.getElementById('bpForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const date = document.getElementById('logDate').value;
-            const period = document.getElementById('period').value;
-            const sys = parseInt(document.getElementById('systolic').value);
-            const dia = parseInt(document.getElementById('diastolic').value);
-            const pulse = parseInt(document.getElementById('pulse').value) || null;
-            const notes = document.getElementById('notes').value.trim() || null;
-            const takingBetaBlocker = document.getElementById('takingBetaBlocker').checked ? 1 : 0;
-
-            // Optimistic update in local state
-            let entry = logs.find(l => l.log_date === date);
-            if (!entry) {
-                entry = { log_date: date, morning_sys: null, morning_dia: null, morning_pulse: null, evening_sys: null, evening_dia: null, evening_pulse: null, taking_beta_blocker: 0, notes: '' };
-                logs.push(entry);
-            }
-
-            if (period === 'morning') {
-                entry.morning_sys = sys;
-                entry.morning_dia = dia;
-                entry.morning_pulse = pulse;
-            } else {
-                entry.evening_sys = sys;
-                entry.evening_dia = dia;
-                entry.evening_pulse = pulse;
-            }
-            if (notes) entry.notes = notes;
-            entry.taking_beta_blocker = takingBetaBlocker;
-
-            logs.sort((a, b) => new Date(a.log_date) - new Date(b.log_date));
-            localStorage.setItem('vitals_bp_logs', JSON.stringify(logs));
-            render();
-
-            // Clear inputs
-            document.getElementById('systolic').value = '';
-            document.getElementById('diastolic').value = '';
-            document.getElementById('pulse').value = '';
-            document.getElementById('notes').value = '';
-            document.getElementById('takingBetaBlocker').checked = false;
-
-            // Remote Upsert if Turso Token exists
-            if (tursoToken) {
-                const sysCol = `${period}_sys`;
-                const diaCol = `${period}_dia`;
-                const pulseCol = `${period}_pulse`;
-
-                try {
-                    await queryTurso(`
-                        INSERT INTO bp_daily_logs (log_date, ${sysCol}, ${diaCol}, ${pulseCol}, taking_beta_blocker, notes)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                        ON CONFLICT(log_date) DO UPDATE SET
-                          ${sysCol} = COALESCE(excluded.${sysCol}, bp_daily_logs.${sysCol}),
-                          ${diaCol} = COALESCE(excluded.${diaCol}, bp_daily_logs.${diaCol}),
-                          ${pulseCol} = COALESCE(excluded.${pulseCol}, bp_daily_logs.${pulseCol}),
-                          taking_beta_blocker = COALESCE(excluded.taking_beta_blocker, bp_daily_logs.taking_beta_blocker),
-                          notes = COALESCE(excluded.notes, bp_daily_logs.notes),
-                          updated_at = CURRENT_TIMESTAMP
-                    `, [date, sys, dia, pulse, takingBetaBlocker, notes]);
-                    syncWithTurso();
-                } catch (err) {
-                    alert("Error saving to Turso DB: " + err.message);
-                }
-            }
-        });
-
-        // Delete Row
-        async function deleteRow(date) {
-            logs = logs.filter(l => l.log_date !== date);
-            localStorage.setItem('vitals_bp_logs', JSON.stringify(logs));
-            render();
-
-            if (tursoToken) {
-                try {
-                    await queryTurso("DELETE FROM bp_daily_logs WHERE log_date = ?", [date]);
-                } catch (err) {
-                    console.error("Delete failed:", err);
-                }
-            }
-        }
-
-        // Helpers
-        function calcAvg(vals) {
-            const valid = vals.filter(v => v !== null && v !== undefined);
-            if (!valid.length) return null;
-            return Math.round((valid.reduce((a, b) => a + b, 0) / valid.length) * 10) / 10;
-        }
-
-        // Render Everything
-        function render() {
-            renderTable();
-            renderStats();
-            renderChart();
-        }
-
-        function renderStats() {
-            if (!logs.length) return;
-            const recent = logs.slice(-7);
-            const sysList = [], diaList = [], pulseList = [];
-
-            recent.forEach(l => {
-                const avgSys = calcAvg([l.morning_sys, l.evening_sys]);
-                const avgDia = calcAvg([l.morning_dia, l.evening_dia]);
-                const avgPulse = calcAvg([l.morning_pulse, l.evening_pulse]);
-                if (avgSys) sysList.push(avgSys);
-                if (avgDia) diaList.push(avgDia);
-                if (avgPulse) pulseList.push(avgPulse);
-            });
-
-            document.getElementById('statSystolic').textContent = calcAvg(sysList) ?? '--';
-            document.getElementById('statDiastolic').textContent = calcAvg(diaList) ?? '--';
-            document.getElementById('statPulse').textContent = calcAvg(pulseList) ?? '--';
-
-            const latest = logs[logs.length - 1];
-            const avgSys = calcAvg([latest.morning_sys, latest.evening_sys]);
-            const avgDia = calcAvg([latest.morning_dia, latest.evening_dia]);
-            const category = getAHACategory(avgSys, avgDia);
-
-            const badge = document.getElementById('latestCategoryBadge');
-            badge.textContent = category.label;
-            badge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${category.color}`;
-            document.getElementById('latestCategoryDesc').textContent = `${category.desc} (${latest.log_date})`;
-        }
-
-        function pulseLine(pulse) {
-            return pulse ? `<div class="text-[10px] text-rose-300/80 mt-0.5">${pulse} bpm</div>` : '';
-        }
-
-        function renderTable() {
-            const tbody = document.getElementById('logsTableBody');
-            tbody.innerHTML = '';
-            document.getElementById('logCount').textContent = `${logs.length} days recorded`;
-
-            const reversed = [...logs].reverse();
-            reversed.forEach(r => {
-                const avgSys = calcAvg([r.morning_sys, r.evening_sys]);
-                const avgDia = calcAvg([r.morning_dia, r.evening_dia]);
-                const avgPulse = calcAvg([r.morning_pulse, r.evening_pulse]);
-                const category = getAHACategory(avgSys, avgDia);
-
-                const betaBlockerBadge = Number(r.taking_beta_blocker)
-                    ? `<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20"><i data-lucide="pill" class="w-3 h-3"></i><span>Yes</span></span>`
-                    : `<span class="text-slate-500 text-[11px]">—</span>`;
-
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-800/60 transition-colors';
-                tr.innerHTML = `
-                    <td class="py-3 px-3 font-semibold text-white">${r.log_date}</td>
-                    <td class="py-3 px-3 text-slate-300">${r.morning_sys && r.morning_dia ? `${r.morning_sys}/${r.morning_dia}` : '<span class="text-slate-500">—</span>'}${pulseLine(r.morning_pulse)}</td>
-                    <td class="py-3 px-3 text-slate-300">${r.evening_sys && r.evening_dia ? `${r.evening_sys}/${r.evening_dia}` : '<span class="text-slate-500">—</span>'}${pulseLine(r.evening_pulse)}</td>
-                    <td class="py-3 px-3 font-bold text-sky-400">${avgSys && avgDia ? `${avgSys}/${avgDia}` : '<span class="text-amber-400 text-[11px]">1 reading</span>'}</td>
-                    <td class="py-3 px-3">${avgPulse ? `<span class="inline-flex items-center space-x-1 font-bold text-rose-400"><i data-lucide="heart" class="w-3 h-3"></i><span>${avgPulse}</span><span class="text-[10px] font-medium text-slate-400">BPM</span></span>` : '<span class="text-slate-500">—</span>'}</td>
-                    <td class="py-3 px-3">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${category.color}">
-                            ${category.label}
-                        </span>
-                    </td>
-                    <td class="py-3 px-3">${betaBlockerBadge}</td>
-                    <td class="py-3 px-3 text-right">
-                        <button onclick="deleteRow('${r.log_date}')" class="text-slate-500 hover:text-rose-400 p-1">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            lucide.createIcons();
-        }
-
-        function renderChart() {
-            const ctx = document.getElementById('bpChart').getContext('2d');
-            const labels = logs.map(l => l.log_date);
-            const systolics = logs.map(l => calcAvg([l.morning_sys, l.evening_sys]));
-            const diastolics = logs.map(l => calcAvg([l.morning_dia, l.evening_dia]));
-
-            if (chartInstance) chartInstance.destroy();
-
-            chartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels,
-                    datasets: [
-                        {
-                            label: 'Avg Systolic',
-                            data: systolics,
-                            borderColor: '#f43f5e',
-                            backgroundColor: 'rgba(244, 63, 94, 0.1)',
-                            fill: true,
-                            tension: 0.3,
-                            borderWidth: 2
-                        },
-                        {
-                            label: 'Avg Diastolic',
-                            data: diastolics,
-                            borderColor: '#38bdf8',
-                            backgroundColor: 'rgba(56, 189, 248, 0.1)',
-                            fill: true,
-                            tension: 0.3,
-                            borderWidth: 2
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { labels: { color: '#94a3b8', font: { family: 'Inter', size: 11 } } }
-                    },
-                    scales: {
-                        x: { ticks: { color: '#64748b' }, grid: { display: false } },
-                        y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(51, 65, 85, 0.4)' }, min: 50, max: 190 }
-                    }
-                }
-            });
-        }
-
-        // Settings Modal Handlers
-        document.getElementById('openSettingsBtn').addEventListener('click', () => {
-            document.getElementById('tursoTokenInput').value = tursoToken;
-            document.getElementById('settingsModal').classList.remove('hidden');
-        });
-        document.getElementById('closeSettingsBtn').addEventListener('click', () => {
-            document.getElementById('settingsModal').classList.add('hidden');
-        });
-        document.getElementById('saveTokenBtn').addEventListener('click', () => {
-            tursoToken = document.getElementById('tursoTokenInput').value.trim();
-            localStorage.setItem('turso_auth_token', tursoToken);
-            document.getElementById('settingsModal').classList.add('hidden');
-            syncWithTurso();
-        });
-        document.getElementById('clearTokenBtn').addEventListener('click', () => {
-            tursoToken = "";
-            localStorage.removeItem('turso_auth_token');
-            document.getElementById('tursoTokenInput').value = "";
-            updateConnectionStatus(false, "Demo / Local Mode");
-        });
-
-        // App Init
-        document.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-            document.getElementById('logDate').value = new Date().toISOString().split('T')[0];
-            render();
-            if (tursoToken) syncWithTurso();
-        });
-
-
-
-function escapeCsvCell(value) {
-    if (value === null || value === undefined) return "";
-    const str = String(value);
-    if (/[",\n\r]/.test(str)) {
-        return `"${str.replace(/"/g, '""')}"`;
-    }
-    return str;
-}
-
-function exportLogsToCsv() {
-    if (!logs.length) {
-        alert("No blood pressure logs to export.");
-        return;
+    function T(key, vars) {
+        const dict = I18N[lang] || I18N.en;
+        const pick = (vars && vars.n === 1 && (dict[key + '_one'] || I18N.en[key + '_one'])) ? key + '_one' : key;
+        let s = dict[pick] ?? I18N.en[pick] ?? key;
+        if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+        return s;
     }
 
-    const headers = [
-        "Date",
-        "Morning Systolic",
-        "Morning Diastolic",
-        "Morning Pulse",
-        "Evening Systolic",
-        "Evening Diastolic",
-        "Evening Pulse",
-        "Avg Systolic",
-        "Avg Diastolic",
-        "Avg Pulse",
-        "AHA Status",
-        "Beta Blocker",
-        "Notes"
+
+    // Initial Local Seed Data
+    const DEMO_LOGS = [
+        { log_date: '2026-12-01', morning_sys: 118, morning_dia: 76, morning_pulse: 68, evening_sys: 122, evening_dia: 78, evening_pulse: 70, notes: 'Feeling great' },
+        { log_date: '2026-12-02', morning_sys: 124, morning_dia: 81, morning_pulse: 72, evening_sys: 126, evening_dia: 83, evening_pulse: 74, notes: 'Coffee morning' },
+        { log_date: '2026-12-03', morning_sys: 132, morning_dia: 85, morning_pulse: 75, evening_sys: 138, evening_dia: 88, evening_pulse: 79, notes: 'Stressful day' },
+        { log_date: '2026-12-04', morning_sys: 120, morning_dia: 79, morning_pulse: 69, evening_sys: 124, evening_dia: 80, evening_pulse: 71, notes: 'Regular routine' },
+        { log_date: '2026-12-05', morning_sys: 116, morning_dia: 75, morning_pulse: 66, evening_sys: 119, evening_dia: 77, evening_pulse: 68, notes: 'Weekend calm' }
     ];
 
-    // Export in chronological order (matching `logs`)
-    const rows = logs.map((r) => {
-        const avgSys = calcAvg([r.morning_sys, r.evening_sys]);
-        const avgDia = calcAvg([r.morning_dia, r.evening_dia]);
-        const avgPulse = calcAvg([r.morning_pulse, r.evening_pulse]);
-        const category = getAHACategory(avgSys, avgDia).label;
+    let logs;
+    try { logs = JSON.parse(safeGet('vitals_bp_logs')) || DEMO_LOGS; } catch (e) { logs = DEMO_LOGS; }
+    let tursoToken = safeGet('turso_auth_token') || "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTY0NjM0ODksImlkIjoiMDFhMjQ1OTAtOGYwMS03MzUxLTk1ZDAtNTVlY2NiNDFjMjI3Iiwia2lkIjoicDRhU0prVVk1aEVfSHlPYWlxRnlUWl9oQ2l5WWJFSGtoa2o5SnA0RjZ6ayIsInJpZCI6ImU1NjRhMmIwLWVhODctNDc2NC05NGI2LTRmZGJiZThkMTQ5YiJ9.RwSf-AiX2YZA3G6lnFkd7WgVoDrs2v0tOZyg88clqX5k1OVp9hD0maQkBEIG7KY3ZW0ASI8MrT6v2NMZXNfUCA";
+    let bpChart = null, pulseChart = null;
+    let trendRange = 30;
 
-        return [
-            r.log_date,
-            r.morning_sys ?? "",
-            r.morning_dia ?? "",
-            r.morning_pulse ?? "",
-            r.evening_sys ?? "",
-            r.evening_dia ?? "",
-            r.evening_pulse ?? "",
-            avgSys ?? "",
-            avgDia ?? "",
-            avgPulse ?? "",
-            category,
-            Number(r.taking_beta_blocker) ? "Yes" : "No",
-            r.notes ?? ""
-        ].map(escapeCsvCell).join(",");
+    // ---------- AHA Blood Pressure Classification ----------
+    function getAHACategory(sys, dia) {
+        if (!sys || !dia) return { key: 'pending', get label() { return T('cat_pending'); }, color: 'bg-slate-700 text-slate-200', accent: 'var(--cat-pending)', get desc() { return T('cat_pending_d'); } };
+        if (sys >= 180 || dia >= 120) return { key: 'crisis', get label() { return T('cat_crisis'); }, color: 'bg-red-600 text-white', accent: 'var(--cat-crisis)', get desc() { return T('cat_crisis_d'); } };
+        if (sys >= 140 || dia >= 90) return { key: 'stage2', get label() { return T('cat_stage2'); }, color: 'bg-rose-500 text-white', accent: 'var(--cat-stage2)', get desc() { return T('cat_stage2_d'); } };
+        if ((sys >= 130 && sys <= 139) || (dia >= 80 && dia <= 89)) return { key: 'stage1', get label() { return T('cat_stage1'); }, color: 'bg-amber-400 text-slate-900', accent: 'var(--cat-stage1)', get desc() { return T('cat_stage1_d'); } };
+        if ((sys >= 120 && sys <= 129) && dia < 80) return { key: 'elevated', get label() { return T('cat_elevated'); }, color: 'bg-yellow-300 text-slate-900', accent: 'var(--cat-elevated)', get desc() { return T('cat_elevated_d'); } };
+        return { key: 'normal', get label() { return T('cat_normal'); }, color: 'bg-emerald-400 text-slate-900', accent: 'var(--cat-normal)', get desc() { return T('cat_normal_d'); } };
+    }
+
+    // ---------- Turso HTTP Client ----------
+    async function queryTurso(sql, args = []) {
+        if (!tursoToken) return null;
+
+        const formattedArgs = args.map(val => {
+            if (val === null || val === undefined) return { type: "null" };
+            if (typeof val === "number") return { type: "integer", value: String(val) };
+            return { type: "text", value: String(val) };
+        });
+
+        const res = await fetch(TURSO_ENDPOINT, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${tursoToken}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                requests: [
+                    { type: "execute", stmt: { sql, args: formattedArgs } },
+                    { type: "close" }
+                ]
+            })
+        });
+
+        if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error || `HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const execResult = data.results?.[0]?.response?.result;
+        if (!execResult) return [];
+
+        const cols = execResult.cols.map(c => c.name);
+        return execResult.rows.map(row => {
+            const obj = {};
+            row.forEach((cell, idx) => {
+                obj[cols[idx]] = cell.type === "null" ? null : (cell.type === "integer" || cell.type === "float" ? Number(cell.value) : cell.value);
+            });
+            return obj;
+        });
+    }
+
+    // ---------- Sync with Turso DB ----------
+    async function syncWithTurso() {
+        if (!tursoToken) {
+            updateConnectionStatus(false, 'status_demo');
+            return;
+        }
+
+        try {
+            await queryTurso(`
+                CREATE TABLE IF NOT EXISTS bp_daily_logs (
+                    log_date TEXT PRIMARY KEY,
+                    morning_sys INTEGER,
+                    morning_dia INTEGER,
+                    morning_pulse INTEGER,
+                    evening_sys INTEGER,
+                    evening_dia INTEGER,
+                    evening_pulse INTEGER,
+                    taking_beta_blocker INTEGER DEFAULT 0,
+                    notes TEXT,
+                    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+                )
+            `);
+
+            // Add the beta blocker column to tables created before it existed
+            try {
+                await queryTurso("ALTER TABLE bp_daily_logs ADD COLUMN taking_beta_blocker INTEGER DEFAULT 0");
+            } catch (e) { /* Column already exists */ }
+
+            const remoteRows = await queryTurso("SELECT * FROM bp_daily_logs ORDER BY log_date ASC");
+            if (remoteRows) {
+                logs = remoteRows;
+                safeSet('vitals_bp_logs', JSON.stringify(logs));
+            }
+            updateConnectionStatus(true, 'status_live');
+            render();
+        } catch (err) {
+            console.error("Database Sync Error:", err);
+            updateConnectionStatus(false, 'status_error');
+        }
+    }
+
+    function updateConnectionStatus(connected, key) {
+        lastStatus = { connected, key };
+        const text = T(key);
+        const state = connected ? 'ok' : 'warn';
+        $('connectionStatus').className = `status-badge ${state}`;
+        $('statusDot').className = `dot ${state}`;
+        $('topDot').className = `dot ${state}`;
+        $('topDot').style.cssText = 'position:absolute;top:-4px;right:-5px;border:2px solid var(--bg);width:11px;height:11px';
+        $('statusText').textContent = text;
+        $('connectionStatus').title = text;
+    }
+
+    // ---------- Toast ----------
+    let toastTimer;
+    function showToast(msg, type = 'ok') {
+        const t = $('toast');
+        t.textContent = msg;
+        t.className = (type === 'error' ? 'error ' : '') + 'show';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), type === 'error' ? 5000 : 2600);
+    }
+
+    // ============================================================
+    //  Routing (hash based: #/overview  #/log  #/trends  #/history)
+    // ============================================================
+    const ROUTES = {
+        overview: 'nav_overview',
+        log: 'nav_log',
+        trends: 'nav_trends',
+        history: 'nav_history'
+    };
+
+    function currentRoute() {
+        const key = location.hash.replace(/^#\/?/, '');
+        return ROUTES[key] ? key : 'overview';
+    }
+
+    function navigate(route) {
+        const target = '#/' + route;
+        if (location.hash !== target) location.hash = target;
+        else applyRoute();
+    }
+
+    function applyRoute() {
+        const route = currentRoute();
+        document.body.dataset.route = route;
+
+        document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.dataset.view === route));
+        document.querySelectorAll('.nav-link').forEach(a => {
+            if (a.dataset.route === route) a.setAttribute('aria-current', 'page');
+            else a.removeAttribute('aria-current');
+        });
+        $('pageTitle').textContent = T(ROUTES[route]);
+        $('scroll').scrollTop = 0;
+        closeDrawer();
+
+        if (route === 'trends') renderCharts();   // canvases must be visible before Chart.js measures them
+        if (route === 'log') prepareLogView();
+    }
+
+    // ============================================================
+    //  Sidebar / drawer
+    // ============================================================
+    const desktopMQ = window.matchMedia('(min-width: 1024px)');
+
+    function openDrawer() {
+        document.body.classList.add('drawer-open');
+        $('menuBtn').setAttribute('aria-expanded', 'true');
+    }
+    function closeDrawer() {
+        document.body.classList.remove('drawer-open');
+        $('menuBtn').setAttribute('aria-expanded', 'false');
+    }
+
+    $('menuBtn').addEventListener('click', () => document.body.classList.contains('drawer-open') ? closeDrawer() : openDrawer());
+    $('closeDrawerBtn').addEventListener('click', closeDrawer);
+    $('scrim').addEventListener('click', closeDrawer);
+    document.querySelectorAll('.nav-link').forEach(a => a.addEventListener('click', closeDrawer));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDrawer(); closeSettings(); } });
+    (desktopMQ.addEventListener ? desktopMQ.addEventListener('change', closeDrawer) : desktopMQ.addListener(closeDrawer));
+
+    // Swipe left on the drawer to close it
+    (function () {
+        let sx = 0, sy = 0;
+        const sb = $('sidebar');
+        sb.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+        sb.addEventListener('touchend', e => {
+            const dx = e.changedTouches[0].clientX - sx;
+            const dy = e.changedTouches[0].clientY - sy;
+            if (dx < -60 && Math.abs(dy) < 45) closeDrawer();
+        }, { passive: true });
+    })();
+
+    // Desktop collapse (remembered)
+    $('collapseBtn').addEventListener('click', () => {
+        const collapsed = document.body.classList.toggle('sidebar-collapsed');
+        safeSet('bp_sidebar_collapsed', collapsed ? '1' : '0');
+        // let the width transition finish, then let Chart.js re-measure
+        setTimeout(() => { bpChart && bpChart.resize(); pulseChart && pulseChart.resize(); }, 260);
     });
 
-    const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
+    // ============================================================
+    //  Log form
+    // ============================================================
+    let dateTouched = false, periodTouched = false, pendingPeriod = null;
+    const guessPeriod = () => new Date().getHours() < 12 ? 'morning' : 'evening';
 
-    const today = new Date().toISOString().slice(0, 10);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `yeabkal-bp-logs-${today}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-}
+    function setPeriod(p) {
+        $('period').value = p;
+        document.querySelectorAll('[data-seg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.seg === p)));
+    }
 
-document.getElementById("exportCsvBtn").addEventListener("click", exportLogsToCsv);
+    function prepareLogView() {
+        if (!dateTouched) $('logDate').value = todayStr();
+        if (pendingPeriod) { setPeriod(pendingPeriod); pendingPeriod = null; periodTouched = true; }
+        else if (!periodTouched) setPeriod(guessPeriod());
+    }
 
+    document.querySelectorAll('[data-seg]').forEach(b => b.addEventListener('click', () => { periodTouched = true; setPeriod(b.dataset.seg); }));
+    $('logDate').addEventListener('change', () => { dateTouched = true; });
 
-    </script>
+    // Keep the focused field visible above the iOS keyboard
+    $('bpForm').addEventListener('focusin', (e) => {
+        if (e.target.matches('input')) setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+    });
+
+    $('bpForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!$('bpForm').checkValidity()) { $('bpForm').reportValidity(); return; }
+
+        const date = $('logDate').value;
+        const period = $('period').value;
+        const sys = parseInt($('systolic').value);
+        const dia = parseInt($('diastolic').value);
+        const pulse = parseInt($('pulse').value) || null;
+        const notes = $('notes').value.trim() || null;
+        const takingBetaBlocker = $('takingBetaBlocker').checked ? 1 : 0;
+
+        // Optimistic update in local state
+        let entry = logs.find(l => l.log_date === date);
+        if (!entry) {
+            entry = { log_date: date, morning_sys: null, morning_dia: null, morning_pulse: null, evening_sys: null, evening_dia: null, evening_pulse: null, taking_beta_blocker: 0, notes: '' };
+            logs.push(entry);
+        }
+
+        if (period === 'morning') {
+            entry.morning_sys = sys; entry.morning_dia = dia; entry.morning_pulse = pulse;
+        } else {
+            entry.evening_sys = sys; entry.evening_dia = dia; entry.evening_pulse = pulse;
+        }
+        if (notes) entry.notes = notes;
+        entry.taking_beta_blocker = takingBetaBlocker;
+
+        logs.sort((a, b) => new Date(a.log_date) - new Date(b.log_date));
+        safeSet('vitals_bp_logs', JSON.stringify(logs));
+        render();
+
+        // Clear inputs
+        $('systolic').value = '';
+        $('diastolic').value = '';
+        $('pulse').value = '';
+        $('notes').value = '';
+        $('takingBetaBlocker').checked = false;
+        dateTouched = false; periodTouched = false;
+
+        showToast(T(period === 'morning' ? 'toast_saved_morning' : 'toast_saved_evening'));
+        navigate('overview');
+
+        // Remote Upsert if Turso Token exists
+        if (tursoToken) {
+            const sysCol = `${period}_sys`;
+            const diaCol = `${period}_dia`;
+            const pulseCol = `${period}_pulse`;
+
+            try {
+                await queryTurso(`
+                    INSERT INTO bp_daily_logs (log_date, ${sysCol}, ${diaCol}, ${pulseCol}, taking_beta_blocker, notes)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(log_date) DO UPDATE SET
+                      ${sysCol} = COALESCE(excluded.${sysCol}, bp_daily_logs.${sysCol}),
+                      ${diaCol} = COALESCE(excluded.${diaCol}, bp_daily_logs.${diaCol}),
+                      ${pulseCol} = COALESCE(excluded.${pulseCol}, bp_daily_logs.${pulseCol}),
+                      taking_beta_blocker = COALESCE(excluded.taking_beta_blocker, bp_daily_logs.taking_beta_blocker),
+                      notes = COALESCE(excluded.notes, bp_daily_logs.notes),
+                      updated_at = CURRENT_TIMESTAMP
+                `, [date, sys, dia, pulse, takingBetaBlocker, notes]);
+                syncWithTurso();
+            } catch (err) {
+                showToast(T('toast_save_db_fail', { e: err.message }), 'error');
+            }
+        }
+    });
+
+    // ---------- Delete Row ----------
+    async function deleteRow(date) {
+        logs = logs.filter(l => l.log_date !== date);
+        safeSet('vitals_bp_logs', JSON.stringify(logs));
+        render();
+        showToast(T('toast_deleted'));
+
+        if (tursoToken) {
+            try {
+                await queryTurso("DELETE FROM bp_daily_logs WHERE log_date = ?", [date]);
+            } catch (err) {
+                console.error("Delete failed:", err);
+                showToast(T('toast_del_db_fail'), 'error');
+            }
+        }
+    }
+
+    // Event delegation for delete + "log this period" chips
+    document.addEventListener('click', (e) => {
+        const del = e.target.closest('[data-del]');
+        if (del) {
+            const date = del.dataset.del;
+            if (confirm(T('confirm_delete', { d: date }))) deleteRow(date);
+            return;
+        }
+        const go = e.target.closest('[data-goperiod]');
+        if (go) { pendingPeriod = go.dataset.goperiod; navigate('log'); return; }
+
+        const rng = e.target.closest('[data-range]');
+        if (rng) {
+            trendRange = parseInt(rng.dataset.range);
+            document.querySelectorAll('[data-range]').forEach(b => b.setAttribute('aria-pressed', String(b === rng)));
+            renderCharts();
+        }
+    });
+
+    // ============================================================
+    //  Calculations + rendering
+    // ============================================================
+    function calcAvg(vals) {
+        const valid = vals.filter(v => v !== null && v !== undefined);
+        if (!valid.length) return null;
+        return Math.round((valid.reduce((a, b) => a + b, 0) / valid.length) * 10) / 10;
+    }
+    const readingCount = (l) => (l.morning_sys && l.morning_dia ? 1 : 0) + (l.evening_sys && l.evening_dia ? 1 : 0);
+
+    function render() {
+        renderOverview();
+        renderHistory();
+        if (currentRoute() === 'trends') renderCharts();
+        refreshIcons();
+    }
+
+    // ---------- Overview ----------
+    function renderOverview() {
+        const has = logs.length > 0;
+        $('overviewEmpty').classList.toggle('hidden', has);
+        $('overviewContent').classList.toggle('hidden', !has);
+        renderToday();
+        if (!has) return;
+
+        // 7-day averages (last 7 recorded days)
+        const recent = logs.slice(-7);
+        const sysList = [], diaList = [], pulseList = [];
+        recent.forEach(l => {
+            const s = calcAvg([l.morning_sys, l.evening_sys]);
+            const d = calcAvg([l.morning_dia, l.evening_dia]);
+            const p = calcAvg([l.morning_pulse, l.evening_pulse]);
+            if (s) sysList.push(s);
+            if (d) diaList.push(d);
+            if (p) pulseList.push(p);
+        });
+        $('statSystolic').textContent = calcAvg(sysList) ?? '--';
+        $('statDiastolic').textContent = calcAvg(diaList) ?? '--';
+        $('statPulse').textContent = calcAvg(pulseList) ?? '--';
+
+        // Latest status
+        const latest = logs[logs.length - 1];
+        const aS = calcAvg([latest.morning_sys, latest.evening_sys]);
+        const aD = calcAvg([latest.morning_dia, latest.evening_dia]);
+        const cat = getAHACategory(aS, aD);
+        const n = readingCount(latest);
+
+        $('heroReading').textContent = aS && aD ? `${aS}/${aD}` : '--';
+        $('heroReading').style.color = cat.accent;
+        $('heroDate').textContent = fmtLong(latest.log_date) + (n === 1 ? ' ' + T('one_of_two') : '');
+        const badge = $('latestCategoryBadge');
+        badge.textContent = cat.label;
+        badge.className = `badge ${cat.color}`;
+        $('latestCategoryDesc').textContent = cat.desc;
+
+        const part = (label, s, d, p) => `
+            <div class="mini">
+                <div class="text-xs text-slate-400">${label}</div>
+                <div class="mt-0.5 font-semibold text-white tabular-nums">${s && d ? `${s}/${d}` : `<span class="text-slate-500 font-medium">${T('not_logged')}</span>`}${p ? ` <span class="text-xs font-medium text-rose-300">${p} bpm</span>` : ''}</div>
+            </div>`;
+        $('heroSplit').innerHTML =
+            part(T('morning'), latest.morning_sys, latest.morning_dia, latest.morning_pulse) +
+            part(T('evening'), latest.evening_sys, latest.evening_dia, latest.evening_pulse);
+    }
+
+    function renderToday() {
+        const t = logs.find(l => l.log_date === todayStr());
+        const chip = (period, label, icon, s, d) => {
+            const done = s && d;
+            return `
+            <button type="button" data-goperiod="${period}" class="chip ${done ? 'done' : ''}">
+                <span class="chip-icon"><i data-lucide="${done ? 'check' : icon}" class="w-5 h-5"></i></span>
+                <span class="min-w-0">
+                    <span class="block text-sm font-semibold text-white">${label}</span>
+                    <span class="block text-xs ${done ? 'text-emerald-300' : 'text-slate-400'} tabular-nums">${done ? T('logged', { v: `${s}/${d}` }) : T('tap_to_log')}</span>
+                </span>
+            </button>`;
+        };
+        $('todayChips').innerHTML =
+            chip('morning', T('morning'), 'sun', t?.morning_sys, t?.morning_dia) +
+            chip('evening', T('evening'), 'moon', t?.evening_sys, t?.evening_dia);
+    }
+
+    // ---------- History (cards on mobile, table on md+) ----------
+    function renderHistory() {
+        const rows = [...logs].reverse();
+        $('logCount').textContent = T('days_recorded', { n: logs.length });
+        $('historyEmpty').classList.toggle('hidden', rows.length > 0);
+
+        const cards = $('historyCards');
+        const tbody = $('logsTableBody');
+        cards.innerHTML = '';
+        tbody.innerHTML = '';
+
+        const pulseLine = (p) => p ? `<div class="text-[11px] text-rose-300/80 mt-0.5">${p} bpm</div>` : '';
+        const dash = '<span class="text-slate-500">—</span>';
+
+        rows.forEach(r => {
+            const aS = calcAvg([r.morning_sys, r.evening_sys]);
+            const aD = calcAvg([r.morning_dia, r.evening_dia]);
+            const aP = calcAvg([r.morning_pulse, r.evening_pulse]);
+            const cat = getAHACategory(aS, aD);
+            const avg = aS && aD ? `${aS}/${aD}` : null;
+            const oneReading = readingCount(r) === 1;
+            const meds = Number(r.taking_beta_blocker) === 1;
+            const mTxt = r.morning_sys && r.morning_dia ? `${r.morning_sys}/${r.morning_dia}` : null;
+            const eTxt = r.evening_sys && r.evening_dia ? `${r.evening_sys}/${r.evening_dia}` : null;
+            const notes = r.notes ? esc(r.notes) : '';
+            const d = esc(r.log_date);
+
+            const medsBadge = meds
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/25"><i data-lucide="pill" class="w-3 h-3"></i>${T('beta_badge')}</span>`
+                : '';
+
+            // Mobile card
+            const card = document.createElement('article');
+            card.className = 'card p-4';
+            card.innerHTML = `
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="font-semibold text-white">${esc(fmtLong(r.log_date))}</div>
+                        <div class="text-xs text-slate-400">${d}</div>
+                    </div>
+                    <span class="badge ${cat.color}">${cat.label}</span>
+                </div>
+                <div class="mt-3 flex items-end justify-between gap-3">
+                    <div>
+                        <div class="text-3xl font-extrabold text-sky-300 tabular-nums leading-none">${avg ?? '--'}</div>
+                        <div class="text-xs text-slate-400 mt-1">${T('daily_avg')}${oneReading ? ' (' + T('one_reading') + ')' : ''}</div>
+                    </div>
+                    ${aP ? `<div class="text-right"><div class="inline-flex items-center gap-1 text-lg font-bold text-rose-300 tabular-nums"><i data-lucide="heart" class="w-4 h-4"></i>${aP}</div><div class="text-xs text-slate-400">BPM</div></div>` : ''}
+                </div>
+                <div class="mt-3 grid grid-cols-2 gap-2">
+                    <div class="mini"><div class="text-xs text-slate-400">${T('morning')}</div><div class="font-semibold text-white tabular-nums">${mTxt ?? dash}</div>${pulseLine(r.morning_pulse)}</div>
+                    <div class="mini"><div class="text-xs text-slate-400">${T('evening')}</div><div class="font-semibold text-white tabular-nums">${eTxt ?? dash}</div>${pulseLine(r.evening_pulse)}</div>
+                </div>
+                ${notes ? `<p class="mt-3 text-sm text-slate-300">${notes}</p>` : ''}
+                <div class="mt-3 flex items-center justify-between gap-2">
+                    <div>${medsBadge}</div>
+                    <button type="button" class="btn-danger" data-del="${d}" aria-label="${T('aria_delete', { d })}"><i data-lucide="trash-2" class="w-4 h-4"></i>${T('del')}</button>
+                </div>`;
+            cards.appendChild(card);
+
+            // Table row
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><div class="font-semibold text-white whitespace-nowrap">${d}</div>${notes ? `<div class="text-[11px] text-slate-400 mt-0.5" style="max-width:180px">${notes}</div>` : ''}</td>
+                <td class="tabular-nums">${mTxt ?? dash}${pulseLine(r.morning_pulse)}</td>
+                <td class="tabular-nums">${eTxt ?? dash}${pulseLine(r.evening_pulse)}</td>
+                <td class="tabular-nums"><span class="font-bold text-sky-300">${avg ?? dash}</span>${oneReading ? `<div class="text-[11px] text-amber-300">${T('one_reading')}</div>` : ''}</td>
+                <td>${aP ? `<span class="inline-flex items-center gap-1 font-bold text-rose-300"><i data-lucide="heart" class="w-3 h-3"></i>${aP}<span class="text-[11px] font-medium text-slate-400">BPM</span></span>` : dash}</td>
+                <td><span class="badge ${cat.color}" style="font-size:11px;padding:.15rem .55rem">${cat.label}</span></td>
+                <td>${meds ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/25"><i data-lucide="pill" class="w-3 h-3"></i>${T('yes')}</span>` : dash}</td>
+                <td style="text-align:right"><button type="button" class="icon-btn" style="margin-left:auto" data-del="${d}" aria-label="${T('aria_delete', { d })}"><i data-lucide="trash-2" class="w-4 h-4 text-slate-400"></i></button></td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // ---------- Trends ----------
+    function chartPalette() {
+        return document.documentElement.dataset.theme === 'light'
+            ? { tick: '#526077', legend: '#334155', grid: 'rgba(100, 116, 139, 0.22)', sys: '#e11d48', dia: '#0284c7', pulse: '#059669' }
+            : { tick: '#94a3b8', legend: '#cbd5e1', grid: 'rgba(51, 65, 85, 0.45)', sys: '#f43f5e', dia: '#38bdf8', pulse: '#34d399' };
+    }
+
+    function renderCharts() {
+        const has = logs.length > 0;
+        $('trendEmpty').classList.toggle('hidden', has);
+        $('trendContent').classList.toggle('hidden', !has);
+        if (!has) return;
+
+        const data = trendRange > 0 ? logs.slice(-trendRange) : logs;
+        const labels = data.map(l => fmtShort(l.log_date));
+        const systolics = data.map(l => calcAvg([l.morning_sys, l.evening_sys]));
+        const diastolics = data.map(l => calcAvg([l.morning_dia, l.evening_dia]));
+        const pulses = data.map(l => calcAvg([l.morning_pulse, l.evening_pulse]));
+
+        // Summary tiles
+        const sysV = systolics.filter(v => v !== null), diaV = diastolics.filter(v => v !== null);
+        const avgS = calcAvg(sysV), avgD = calcAvg(diaV);
+        $('sumAvg').textContent = avgS && avgD ? `${Math.round(avgS)}/${Math.round(avgD)}` : '--';
+        $('sumHigh').textContent = sysV.length ? Math.round(Math.max(...sysV)) : '--';
+        $('sumLow').textContent = sysV.length ? Math.round(Math.min(...sysV)) : '--';
+
+        Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+        const pal = chartPalette();
+        Chart.defaults.color = pal.tick;
+        const dense = data.length > 20;
+        const common = {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: pal.legend, font: { size: 12 }, boxWidth: 10, usePointStyle: true } } },
+            scales: {
+                x: { ticks: { color: pal.tick, maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }, grid: { display: false } },
+                y: { ticks: { color: pal.tick }, grid: { color: pal.grid } }
+            }
+        };
+        const line = (label, data, color) => ({
+            label, data, borderColor: color, backgroundColor: color + '1a',
+            fill: true, tension: 0.3, borderWidth: 2.5, spanGaps: true,
+            pointRadius: dense ? 0 : 3, pointHoverRadius: 5, pointHitRadius: 24
+        });
+
+        if (bpChart) bpChart.destroy();
+        if (pulseChart) pulseChart.destroy();
+
+        bpChart = new Chart($('bpChart').getContext('2d'), {
+            type: 'line',
+            data: { labels, datasets: [line(T('chart_sys'), systolics, pal.sys), line(T('chart_dia'), diastolics, pal.dia)] },
+            options: { ...common, scales: { ...common.scales, y: { ...common.scales.y, suggestedMin: 50, suggestedMax: 190 } } }
+        });
+
+        pulseChart = new Chart($('pulseChart').getContext('2d'), {
+            type: 'line',
+            data: { labels, datasets: [line(T('chart_pulse'), pulses, pal.pulse)] },
+            options: { ...common, scales: { ...common.scales, y: { ...common.scales.y, suggestedMin: 50, suggestedMax: 100 } } }
+        });
+    }
+
+    // ============================================================
+    //  Settings sheet
+    // ============================================================
+    function openSettings() {
+        closeDrawer();
+        $('tursoTokenInput').value = tursoToken;
+        $('settingsModal').classList.remove('hidden');
+    }
+    function closeSettings() { $('settingsModal').classList.add('hidden'); }
+
+    document.querySelectorAll('.js-open-settings').forEach(b => b.addEventListener('click', openSettings));
+    $('closeSettingsBtn').addEventListener('click', closeSettings);
+    $('settingsModal').addEventListener('click', (e) => { if (e.target === $('settingsModal')) closeSettings(); });
+    $('saveTokenBtn').addEventListener('click', () => {
+        tursoToken = $('tursoTokenInput').value.trim();
+        safeSet('turso_auth_token', tursoToken);
+        closeSettings();
+        syncWithTurso();
+    });
+    $('clearTokenBtn').addEventListener('click', () => {
+        tursoToken = "";
+        try { localStorage.removeItem('turso_auth_token'); } catch (e) { }
+        $('tursoTokenInput').value = "";
+        updateConnectionStatus(false, 'status_demo');
+    });
+
+    // ============================================================
+    //  CSV export
+    // ============================================================
+    function escapeCsvCell(value) {
+        if (value === null || value === undefined) return "";
+        const str = String(value);
+        if (/[",\n\r]/.test(str)) return `"${str.replace(/"/g, '""')}"`;
+        return str;
+    }
+
+    function exportLogsToCsv() {
+        if (!logs.length) { showToast(T('toast_no_logs'), 'error'); return; }
+
+        const headers = [
+            "Date", "Morning Systolic", "Morning Diastolic", "Morning Pulse",
+            "Evening Systolic", "Evening Diastolic", "Evening Pulse",
+            "Avg Systolic", "Avg Diastolic", "Avg Pulse",
+            "AHA Status", "Beta Blocker", "Notes"
+        ];
+
+        // Chronological order (matches `logs`)
+        const rows = logs.map((r) => {
+            const avgSys = calcAvg([r.morning_sys, r.evening_sys]);
+            const avgDia = calcAvg([r.morning_dia, r.evening_dia]);
+            const avgPulse = calcAvg([r.morning_pulse, r.evening_pulse]);
+            const category = I18N.en['cat_' + getAHACategory(avgSys, avgDia).key];
+
+            return [
+                r.log_date,
+                r.morning_sys ?? "", r.morning_dia ?? "", r.morning_pulse ?? "",
+                r.evening_sys ?? "", r.evening_dia ?? "", r.evening_pulse ?? "",
+                avgSys ?? "", avgDia ?? "", avgPulse ?? "",
+                category,
+                Number(r.taking_beta_blocker) ? "Yes" : "No",
+                r.notes ?? ""
+            ].map(escapeCsvCell).join(",");
+        });
+
+        const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `yeabkal-bp-logs-${todayStr()}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    $("exportCsvBtn").addEventListener("click", exportLogsToCsv);
+
+    // ============================================================
+    //  Theme (Auto follows the phone / OS, Light and Dark are manual)
+    // ============================================================
+    const THEME_KEY = 'bp_theme';
+    let themePref = ['auto', 'light', 'dark'].includes(safeGet(THEME_KEY)) ? safeGet(THEME_KEY) : 'auto';
+    const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+    const effectiveTheme = () => themePref === 'auto' ? (darkMQ.matches ? 'dark' : 'light') : themePref;
+
+    function applyTheme() {
+        const t = effectiveTheme();
+        const root = document.documentElement;
+        root.dataset.theme = t;
+        root.classList.toggle('dark', t === 'dark');
+        $('metaTheme').setAttribute('content', t === 'dark' ? '#0f172a' : '#f1f5f9');
+        $('themeBtn').setAttribute('aria-label', t === 'dark' ? T('aria_theme_to_light') : T('aria_theme_to_dark'));
+        document.querySelectorAll('[data-theme-pref]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themePref === themePref)));
+        if (currentRoute() === 'trends' && logs.length) renderCharts();   // charts use canvas colours, so redraw
+    }
+    function setThemePref(p) { themePref = p; safeSet(THEME_KEY, p); applyTheme(); }
+
+    $('themeBtn').addEventListener('click', () => setThemePref(effectiveTheme() === 'dark' ? 'light' : 'dark'));
+    document.querySelectorAll('[data-theme-pref]').forEach(b => b.addEventListener('click', () => setThemePref(b.dataset.themePref)));
+    (darkMQ.addEventListener ? darkMQ.addEventListener('change', () => { if (themePref === 'auto') applyTheme(); })
+                             : darkMQ.addListener(() => { if (themePref === 'auto') applyTheme(); }));
+
+    // ============================================================
+    //  Language switching
+    // ============================================================
+    function applyI18n() {
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.dataset.i18n); });
+        document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = T(el.dataset.i18nHtml); });
+        document.querySelectorAll('[data-i18n-ph]').forEach(el => el.setAttribute('placeholder', T(el.dataset.i18nPh)));
+        document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', T(el.dataset.i18nAria)));
+        document.querySelectorAll('[data-i18n-title]').forEach(el => el.setAttribute('title', T(el.dataset.i18nTitle)));
+        $('langSelect').value = lang;
+        $('langCode').textContent = LANG_CODES[lang];
+        document.querySelectorAll('.lang-opt').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === lang)));
+        $('pageTitle').textContent = T(ROUTES[currentRoute()]);
+        $('themeBtn').setAttribute('aria-label', T(effectiveTheme() === 'dark' ? 'aria_theme_to_light' : 'aria_theme_to_dark'));
+        updateConnectionStatus(lastStatus.connected, lastStatus.key);
+        render();   // re-renders cards, table, charts (labels + dates) in the new language
+    }
+    function setLang(l) { if (!I18N[l]) return; lang = l; safeSet(LANG_KEY, l); applyI18n(); }
+
+    $('langSelect').addEventListener('change', (e) => setLang(e.target.value));
+    function closeLangMenu() { $('langMenu').hidden = true; $('langBtn').setAttribute('aria-expanded', 'false'); }
+    $('langBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = $('langMenu').hidden;
+        $('langMenu').hidden = !open;
+        $('langBtn').setAttribute('aria-expanded', String(open));
+    });
+    document.querySelectorAll('.lang-opt').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); closeLangMenu(); }));
+    document.addEventListener('click', (e) => { if (!e.target.closest('#langWrap')) closeLangMenu(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLangMenu(); });
+
+    // ============================================================
+    //  App init
+    // ============================================================
+    window.addEventListener('hashchange', applyRoute);
+
+    document.addEventListener('DOMContentLoaded', () => {
+        applyTheme();
+        applyI18n();
+        if (safeGet('bp_sidebar_collapsed') === '1') document.body.classList.add('sidebar-collapsed');
+        $('logDate').value = todayStr();
+        setPeriod(guessPeriod());
+        render();
+        applyRoute();
+        refreshIcons();
+        if (tursoToken) syncWithTurso();
+        else updateConnectionStatus(false, 'status_demo');
+    });
+
+    // Refresh "Today" + default date when the PWA is reopened from the background (possibly on a new day)
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            if (!dateTouched) $('logDate').value = todayStr();
+            renderToday();
+            refreshIcons();
+        }
+    });
+</script>
 </body>
-</html><script async src="/.netlify/scripts/ar" data-netlify-deploy-id="6b13e9844ce2698b4eda3ce2" data-netlify-site-id="6ddb8841-abe5-4550-b482-e001f8acc640" data-agent-runner-id="6b13e90490e495d1a61f3f1b"></script>
-<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="6ddb8841-abe5-4550-b482-e001f8acc640" data-app-host="app.netlify.com" data-account-tier="free"></script>
+</html>
